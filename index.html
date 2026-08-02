@@ -23,7 +23,6 @@
      [FIELD GROUPS]        — label rows, toggles, chips, textarea
      [SLIDERS]             — drag sliders (generic, any field)
      [WATER]               — hydration widget (ported)
-     [REPORT CARD]         — weekly report card (ported)
      [QUICK TAKE]          — quick take card
      [HISTORY]             — history list + detail
      [INSIGHTS]            — trend charts, insight cards, export
@@ -168,34 +167,7 @@ textarea { -webkit-tap-highlight-color:transparent; }
 .water-btn:active { transform:scale(0.95); background:var(--water-glow); }
 .water-btn.undo { color:var(--text-dim); font-size:12px; }
 
-/* ===== [REPORT CARD] ========================================= */
-.report-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; margin-bottom:14px; overflow:hidden; }
-.report-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; cursor:pointer; }
-.report-toggle { font-size:12px; color:var(--text-dim); transition:transform 0.3s; }
-.report-toggle.open { transform:rotate(180deg); }
-.report-body { max-height:0; overflow:hidden; transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
-.report-body.open { max-height:900px; }
-.report-content { padding:8px 16px 16px; }
-.report-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-.report-stat { background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; cursor:pointer; transition:border-color 0.2s, background 0.2s, transform 0.1s; }
-.report-stat:active { transform:scale(0.96); }
-.report-stat.water.active   { border-color:var(--water);  background:var(--water-glow); }
-.report-stat.sleep.active   { border-color:var(--orange); background:var(--orange-glow); }
-.report-stat.completion.active { border-color:var(--green); background:var(--green-glow); }
-.report-stat.skin.active    { border-color:var(--purple); background:var(--purple-glow); }
-.report-stat .stat-value { font-size:22px; font-weight:700; margin-bottom:2px; }
-.report-stat .stat-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--text-dim); }
-.report-stat.water .stat-value { color:var(--water); }
-.report-stat.sleep .stat-value { color:var(--orange); }
-.report-stat.completion .stat-value { color:var(--green); }
-.report-stat.skin .stat-value { color:var(--purple); }
-.trend-bar { display:flex; gap:4px; align-items:flex-end; height:40px; margin-top:6px; }
 .trend-day { flex:1; border-radius:4px 4px 0 0; transition:height 0.4s; min-height:4px; position:relative; }
-.trend-day .day-label { position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--text-dim); font-weight:500; }
-.trend-legend { display:flex; justify-content:space-between; margin-top:20px; font-size:10px; color:var(--text-dim); font-weight:500; }
-.report-grade { text-align:center; margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,0.02); border:1px solid var(--border); }
-.report-grade .grade { font-size:28px; font-weight:700; }
-.report-grade .grade-label { font-size:12px; color:var(--text-dim); font-weight:500; margin-top:2px; }
 .no-data-msg { text-align:center; font-size:13px; color:var(--text-dim); padding:16px 0; font-weight:500; }
 
 /* ===== [QUICK TAKE] ========================================== */
@@ -231,9 +203,17 @@ textarea { -webkit-tap-highlight-color:transparent; }
 .export-btn:active { transform:scale(0.98); }
 .trend-panel { margin-bottom:14px; }
 .trend-panel-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
-.trend-scroll { overflow-x:auto; padding-bottom:16px; }
-.trend-scroll-inner { display:flex; align-items:flex-end; gap:3px; height:60px; min-width:100%; }
+.trend-panel-avg { font-weight:600; text-transform:none; letter-spacing:normal; }
+.trend-body { display:flex; align-items:stretch; gap:6px; }
+.trend-axis { flex:0 0 20px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:9px; color:var(--text-dim); line-height:1; padding-bottom:16px; box-sizing:border-box; }
+.trend-scroll { overflow-x:auto; padding-bottom:16px; flex:1; min-width:0; }
+.trend-scroll-inner {
+  display:flex; align-items:flex-end; gap:3px; height:70px; min-width:100%;
+  background-image: repeating-linear-gradient(to top, var(--border) 0, var(--border) 1px, transparent 1px, transparent 10%);
+}
 .trend-scroll-inner .trend-day { flex:0 0 10px; }
+.trend-scroll-inner.trend-fit { min-width:0; width:100%; }
+.trend-scroll-inner.trend-fit .trend-day { flex:1 1 0; }
 .insight-list { display:flex; flex-direction:column; gap:8px; }
 .insight-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
 .insight-card.helping { border-left:3px solid var(--green); }
@@ -242,14 +222,21 @@ textarea { -webkit-tap-highlight-color:transparent; }
 .insight-detail { font-size:12px; color:var(--text-dim); }
 .insight-detail .eff-good { color:var(--green); font-weight:600; }
 .insight-detail .eff-bad { color:var(--red); font-weight:600; }
+.insight-spectrum { display:flex; flex-direction:column; gap:2px; }
+.insight-lag { margin-top:4px; }
 .insights-section-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-dim); margin:16px 0 8px; }
+.playbook-card { background:var(--surface); border:1px solid rgba(188,140,255,0.2); border-radius:16px; padding:14px 16px 16px; margin-top:28px; }
+.dropdown-section > summary { cursor:pointer; list-style:none; }
+.dropdown-section > summary::-webkit-details-marker { display:none; }
+.dropdown-section > summary::after { content:'\25BE'; margin-left:6px; color:var(--text-dim); display:inline-block; transition:transform 0.2s; }
+.dropdown-section[open] > summary::after { transform:rotate(180deg); }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>Clarity</h1>
-  <div class="sub">Skin correlation tracker</div>
+  <h1>c l a r i t y</h1>
+  <div class="sub">Habit Tracker</div>
 </div>
 
 <!-- ===== TODAY SCREEN ===== -->
@@ -257,9 +244,19 @@ textarea { -webkit-tap-highlight-color:transparent; }
   <div id="todayContent"></div>
 </div>
 
+<!-- ===== INSIGHTS SCREEN ===== -->
+<div class="screen" id="screen-insights">
+  <div id="insightsContent"></div>
+</div>
+
 <!-- ===== HISTORY SCREEN ===== -->
 <div class="screen" id="screen-history">
   <div id="historyListWrap">
+    <div class="export-row">
+      <button class="export-btn" onclick="shareJson()">Share JSON</button>
+      <label class="export-btn">Import JSON<input type="file" accept="application/json,.json" style="display:none;" onchange="importJsonFile(event)"></label>
+      <button class="export-btn" onclick="copyToClipboard(buildCsv())">Copy CSV</button>
+    </div>
     <div class="history-list" id="historyList"></div>
   </div>
   <div id="historyDetailWrap" style="display:none;">
@@ -268,15 +265,10 @@ textarea { -webkit-tap-highlight-color:transparent; }
   </div>
 </div>
 
-<!-- ===== INSIGHTS SCREEN ===== -->
-<div class="screen" id="screen-insights">
-  <div id="insightsContent"></div>
-</div>
-
 <div class="tab-bar">
-  <button class="tab-btn active" id="tabBtn-today" onclick="switchTab('today')"><span class="tab-icon">&#128221;</span>Today</button>
-  <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')"><span class="tab-icon">&#128197;</span>History</button>
+  <button class="tab-btn active" id="tabBtn-today" onclick="switchTab('today')"><span class="tab-icon">&#128221;</span>Log</button>
   <button class="tab-btn" id="tabBtn-insights" onclick="switchTab('insights')"><span class="tab-icon">&#128200;</span>Insights</button>
+  <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')"><span class="tab-icon">&#128197;</span>History</button>
 </div>
 
 <script>
@@ -291,7 +283,6 @@ textarea { -webkit-tap-highlight-color:transparent; }
      [DAILY VIEW]       — shared Today/History render + mutation handlers
      [WATER]            — water widget
      [SLIDER DRAG]      — generic drag handling
-     [REPORT CARD]
      [QUICK TAKE]
      [TABS]
      [HISTORY SCREEN]
@@ -468,10 +459,10 @@ const SECTIONS = [
   ]},
   { title: 'AM Skincare', fields: [
     { key:'skinRating', type:'slider', slider:SLIDERS.skinRating },
-    { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true },
-    { key:'amCleanse', type:'cleanse3way', label:'Cleanse', productOptions:PRODUCTS.wash },
-    { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', productOptions:PRODUCTS.amMoisturizer },
-    { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen },
+    { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true, outcomes:['skinRating'] },
+    { key:'amCleanse', type:'cleanse3way', label:'Cleanse', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
+    { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen, outcomes:['skinRating'] },
   ]},
   { title: 'Diet', fields: [
     { key:'fruitIntake', type:'slider', slider:SLIDERS.fruitIntake },
@@ -489,10 +480,10 @@ const SECTIONS = [
     { key:'masturbation', type:'toggle', label:'Masturbation' },
   ]},
   { title: 'PM Skincare', fields: [
-    { key:'pmWash', type:'usedProduct', label:'Wash', productOptions:PRODUCTS.wash },
-    { key:'pmActive', type:'usedProduct', label:'Active', productOptions:PRODUCTS.pmActive },
-    { key:'pmMoisturizer', type:'usedProduct', label:'Moisturizer', productOptions:PRODUCTS.amMoisturizer },
-    { key:'vaseline', type:'toggle', label:'Vaseline' },
+    { key:'pmWash', type:'usedProduct', label:'Wash', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'pmActive', type:'usedProduct', label:'Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
+    { key:'pmMoisturizer', type:'usedProduct', label:'Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
+    { key:'vaseline', type:'toggle', label:'Vaseline', outcomes:['skinRating'] },
   ]},
   { title: 'Bedtime', fields: [
     { key:'sleepAid', type:'usedProduct', label:'Sleep Aid', productOptions:PRODUCTS.sleepAid },
@@ -706,26 +697,12 @@ function renderSectionsHtml(e) {
 
 function renderDailyView() {
   const e = activeEntry;
-  const isToday = e.date === getToday();
   const container = document.getElementById(activeContainerId);
   let html = '';
-  if (isToday) {
-    html += `<div class="report-card" id="reportCard">
-      <div class="report-header" onclick="toggleReport()">
-        <span class="section-title">&#128202; Weekly Report Card</span>
-        <span class="report-toggle" id="reportToggle">&#9660;</span>
-      </div>
-      <div class="report-body" id="reportBody"><div class="report-content" id="reportContent"></div></div>
-    </div>`;
-  }
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
   html += `<div id="quickTakeWrap"></div>`;
   container.innerHTML = html;
-  if (isToday) {
-    const rc = document.getElementById('reportCard');
-    if (reportOpen) { document.getElementById('reportBody').classList.add('open'); document.getElementById('reportToggle').classList.add('open'); renderReport(); }
-  }
   renderQuickTake();
 }
 
@@ -873,90 +850,6 @@ function initSliderDrag(containerId) {
   });
 }
 
-// ============ [REPORT CARD] ============
-let reportOpen = false;
-let selectedReportStat = 'skin';
-function toggleReport() {
-  reportOpen = !reportOpen;
-  document.getElementById('reportBody').classList.toggle('open', reportOpen);
-  document.getElementById('reportToggle').classList.toggle('open', reportOpen);
-  if (reportOpen) renderReport();
-}
-function selectReportStat(stat) { selectedReportStat = stat; renderReport(); }
-
-const REPORT_GRADES = [
-  { min: 90, letter: 'A'  }, { min: 80, letter: 'B+' }, { min: 70, letter: 'B'  },
-  { min: 60, letter: 'C+' }, { min: 50, letter: 'C'  }, { min: 0,  letter: 'D'  },
-];
-
-function renderReport() {
-  const el = document.getElementById('reportContent');
-  if (!el) return;
-  const week = getWeekDates(activeDate);
-  const today = getToday();
-  let waterTotal=0, waterCount=0, sleepTotal=0, sleepCount=0, skinValues=[], completionSum=0, completionCount=0, daysLogged=0;
-  const waterByDay=[], sleepByDay=[], skinByDay=[], completionByDay=[];
-  week.forEach(ds => {
-    if (ds > today) { waterByDay.push(null); sleepByDay.push(null); skinByDay.push(null); completionByDay.push(null); return; }
-    const e = loadEntry(ds);
-    if (!e || !hasAnyData(e)) { waterByDay.push(null); sleepByDay.push(null); skinByDay.push(null); completionByDay.push(null); return; }
-    daysLogged++;
-    if (e.water.total > 0) { waterTotal += e.water.total; waterCount++; waterByDay.push(e.water.total); } else waterByDay.push(null);
-    if (e.sleepHours !== null) { sleepTotal += e.sleepHours; sleepCount++; sleepByDay.push(e.sleepHours); } else sleepByDay.push(null);
-    if (e.skinRating !== null) { skinValues.push(e.skinRating); skinByDay.push(e.skinRating); } else skinByDay.push(null);
-    const pct = completionPct(e); completionSum += pct; completionCount++; completionByDay.push(pct);
-  });
-
-  if (daysLogged === 0) { el.innerHTML = `<div class="no-data-msg">No data logged this week yet.</div>`; return; }
-
-  const goal = getWaterGoal();
-  const avgWater = waterCount>0 ? Math.round(waterTotal/waterCount) : '—';
-  const avgSleep = sleepCount>0 ? (sleepTotal/sleepCount).toFixed(1) : '—';
-  const avgCompletion = completionCount>0 ? Math.round(completionSum/completionCount) : 0;
-  const avgSkin = skinValues.length>0 ? (skinValues.reduce((a,b)=>a+b,0)/skinValues.length) : null;
-
-  let gradeScore=0, gradeFactors=0;
-  if (sleepCount>0) { gradeScore += Math.min((parseFloat(avgSleep)/8)*100,100); gradeFactors++; }
-  if (waterCount>0) { gradeScore += Math.min((avgWater/goal)*100,100); gradeFactors++; }
-  if (completionCount>0) { gradeScore += avgCompletion; gradeFactors++; }
-  if (avgSkin!==null) { gradeScore += (avgSkin/10)*100; gradeFactors++; }
-  const overall = gradeFactors>0 ? Math.round(gradeScore/gradeFactors) : 0;
-  const grade = (REPORT_GRADES.find(g=>overall>=g.min) || REPORT_GRADES[REPORT_GRADES.length-1]).letter;
-  const gradeColor = overall>=80 ? 'var(--green)' : overall>=60 ? 'var(--orange)' : 'var(--red)';
-
-  const emptyBar = (i) => `<div class="trend-day" style="height:4px;background:var(--border);"><span class="day-label">${DAY_NAMES[i]}</span></div>`;
-  let barsHtml = '', trendTitle = '', trendRight = '';
-  if (selectedReportStat === 'water') {
-    trendTitle = 'Hydration Trend'; trendRight = `<span style="font-size:11px;color:var(--text-dim);">Goal: ${goal} oz</span>`;
-    barsHtml = waterByDay.map((v,i) => v===null ? emptyBar(i) : `<div class="trend-day" style="height:${Math.min(Math.max(10,(v/goal)*100),100)}%;background:${v>=goal?'var(--green)':v>=goal*0.5?'var(--water)':'var(--orange)'};"><span class="day-label">${DAY_NAMES[i]}</span></div>`).join('');
-  } else if (selectedReportStat === 'sleep') {
-    trendTitle = 'Sleep Trend'; trendRight = `<span style="font-size:11px;color:var(--text-dim);">Goal: 7+ hrs</span>`;
-    barsHtml = sleepByDay.map((v,i) => v===null ? emptyBar(i) : `<div class="trend-day" style="height:${Math.min(Math.max(10,(v/8)*100),100)}%;background:${v>=7?'var(--green)':v>=6?'var(--orange)':'var(--red)'};"><span class="day-label">${DAY_NAMES[i]}</span></div>`).join('');
-  } else if (selectedReportStat === 'completion') {
-    trendTitle = 'Completion Trend'; trendRight = `<span style="font-size:11px;color:var(--text-dim);">Goal: 100%</span>`;
-    barsHtml = completionByDay.map((v,i) => v===null ? emptyBar(i) : `<div class="trend-day" style="height:${Math.max(10,v)}%;background:${v>=80?'var(--green)':v>=50?'var(--orange)':'var(--red)'};"><span class="day-label">${DAY_NAMES[i]}</span></div>`).join('');
-  } else {
-    trendTitle = 'Skin Rating Trend'; trendRight = '';
-    barsHtml = skinByDay.map((v,i) => v===null ? emptyBar(i) : `<div class="trend-day" style="height:${Math.max(10,(v/10)*100)}%;background:${v>=7?'var(--green)':v>=4?'var(--orange)':'var(--red)'};"><span class="day-label">${DAY_NAMES[i]}</span></div>`).join('');
-  }
-
-  const sel = selectedReportStat;
-  el.innerHTML = `
-    <div class="report-stats">
-      <div class="report-stat water${sel==='water'?' active':''}" onclick="selectReportStat('water')"><div class="stat-value">${avgWater}<span style="font-size:13px;font-weight:500;"> oz</span></div><div class="stat-label">Avg Water</div></div>
-      <div class="report-stat sleep${sel==='sleep'?' active':''}" onclick="selectReportStat('sleep')"><div class="stat-value">${avgSleep}<span style="font-size:13px;font-weight:500;"> hrs</span></div><div class="stat-label">Avg Sleep</div></div>
-      <div class="report-stat completion${sel==='completion'?' active':''}" onclick="selectReportStat('completion')"><div class="stat-value">${avgCompletion}%</div><div class="stat-label">Avg Completion</div></div>
-      <div class="report-stat skin${sel==='skin'?' active':''}" onclick="selectReportStat('skin')"><div class="stat-value">${avgSkin!==null?avgSkin.toFixed(1):'—'}<span style="font-size:13px;font-weight:500;">/10</span></div><div class="stat-label">Avg Skin Rating</div></div>
-    </div>
-    <div class="skin-trend">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:600;color:var(--text-dim);">${trendTitle}</span>${trendRight}</div>
-      <div class="trend-bar">${barsHtml}</div>
-      <div class="trend-legend"><span>Sun</span><span>Sat</span></div>
-    </div>
-    <div class="report-grade"><div class="grade" style="color:${gradeColor};">${grade}</div><div class="grade-label">Weekly Grade &middot; ${daysLogged}/7 days logged</div></div>
-  `;
-}
-
 // ============ [QUICK TAKE] ============
 function renderQuickTake() {
   const wrap = document.getElementById('quickTakeWrap');
@@ -1013,13 +906,13 @@ function renderQuickTake() {
 
 // ============ [TABS] ============
 function switchTab(tab) {
-  ['today','history','insights'].forEach(t => {
+  ['today','insights','history'].forEach(t => {
     document.getElementById('screen-' + t).classList.toggle('active', t === tab);
     document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
   });
   if (tab === 'today') openDailyView('todayContent', getToday());
-  else if (tab === 'history') renderHistoryList();
   else if (tab === 'insights') renderInsights();
+  else if (tab === 'history') renderHistoryList();
 }
 
 // ============ [HISTORY SCREEN] ============
@@ -1031,7 +924,7 @@ function renderHistoryList() {
   document.getElementById('historyDetailWrap').style.display = 'none';
   const dates = listLoggedDates().slice().reverse();
   const el = document.getElementById('historyList');
-  if (dates.length === 0) { el.innerHTML = `<div class="no-data-msg">No days logged yet. Start on the Today tab.</div>`; return; }
+  if (dates.length === 0) { el.innerHTML = `<div class="no-data-msg">No days logged yet. Start on the Log tab.</div>`; return; }
   el.innerHTML = dates.map(ds => {
     const e = loadEntry(ds);
     const pct = completionPct(e);
@@ -1050,11 +943,16 @@ function openHistoryDetail(ds) {
 function closeHistoryDetail() { renderHistoryList(); }
 
 // ============ [INSIGHTS: correlation engine] ============
-function buildVariables(entries) {
+const OUTCOMES = {
+  skinRating: { name: 'Skin Rating', short: 'skin rating', unit: '' },
+  sleepHours: { name: 'Sleep Hours', short: 'sleep hours', unit: 'h' },
+};
+function buildVariables(entries, outcomeKey) {
   const vars = [];
   SECTIONS.forEach(section => section.fields.forEach(field => {
-    if (field.key === 'skinRating') return; // skinRating is the outcome variable, not a predictor
-    if (field.key === 'breakoutLocations') return; // only ever logged same-day as a low skin rating — tautological, not a real predictor
+    if (field.key === outcomeKey) return; // the outcome variable itself isn't a predictor
+    if (field.outcomes && !field.outcomes.includes(outcomeKey)) return; // e.g. skincare products aren't plausible predictors of sleep hours
+    if (field.key === 'breakoutLocations' && outcomeKey === 'skinRating') return; // only ever logged same-day as a low skin rating — tautological, not a real predictor
 
     if (field.type === 'toggle') {
       vars.push({
@@ -1068,10 +966,18 @@ function buildVariables(entries) {
       if (pairs.length >= 6) {
         const sorted = pairs.slice().sort((a,b) => a.v - b.v);
         const third = Math.floor(sorted.length / 3);
-        const lowDates = new Set(sorted.slice(0, third).map(x => x.date));
-        const highDates = new Set(sorted.slice(sorted.length - third).map(x => x.date));
+        const lowGroup = sorted.slice(0, third);
+        const highGroup = sorted.slice(sorted.length - third);
+        const lowDates = new Set(lowGroup.map(x => x.date));
+        const highDates = new Set(highGroup.map(x => x.date));
+        const unit = field.slider.unit || '';
+        const fmtVal = v => (Number.isInteger(v) ? v : v.toFixed(1)) + unit;
         vars.push({
           id: field.key, name: field.slider.label,
+          isSlider: true,
+          lowLabel: `≤${fmtVal(lowGroup[lowGroup.length - 1].v)}`,
+          highLabel: `${fmtVal(highGroup[0].v)}+`,
+          bucket: e => highDates.has(e.date) ? 'high' : lowDates.has(e.date) ? 'low' : (e[field.key] !== null && e[field.key] !== undefined) ? 'mid' : undefined,
           classify: e => highDates.has(e.date) ? true : lowDates.has(e.date) ? false : undefined,
           formatValue: e => e[field.key] !== null ? e[field.key] + (highDates.has(e.date) ? ' (High)' : lowDates.has(e.date) ? ' (Low)' : '') : '—',
         });
@@ -1138,16 +1044,29 @@ function buildVariables(entries) {
   return vars;
 }
 
-function computeVariableStats(entries, byDate, variable) {
+// Day-over-day change in the outcome, ending on `ds` — e.g. today's skin rating minus
+// yesterday's. Using the change (rather than the raw level) as what gets compared means a
+// factor only counts as "helping" if the outcome actually moved up more on its days, not just
+// because it happened to coincide with a stretch of already-good days.
+function outcomeDelta(byDate, ds, outcomeKey) {
+  const day = byDate[ds];
+  if (!day || day[outcomeKey] === null || day[outcomeKey] === undefined) return undefined;
+  const prev = byDate[addDays(ds, -1)];
+  if (!prev || prev[outcomeKey] === null || prev[outcomeKey] === undefined) return undefined;
+  return day[outcomeKey] - prev[outcomeKey];
+}
+
+function computeVariableStats(entries, byDate, variable, outcomeKey) {
+  if (variable.isSlider) return computeSliderStats(entries, byDate, variable, outcomeKey);
   let best = null;
   for (let lag = 0; lag <= 4; lag++) {
     let trueVals = [], falseVals = [];
     entries.forEach(e => {
       const cls = variable.classify(e);
       if (cls === undefined) return;
-      const target = byDate[addDays(e.date, lag)];
-      if (!target || target.skinRating === null || target.skinRating === undefined) return;
-      (cls ? trueVals : falseVals).push(target.skinRating);
+      const delta = outcomeDelta(byDate, addDays(e.date, lag), outcomeKey);
+      if (delta === undefined) return;
+      (cls ? trueVals : falseVals).push(delta);
     });
     if (trueVals.length === 0 || falseVals.length === 0) continue;
     const n = Math.min(trueVals.length, falseVals.length);
@@ -1162,18 +1081,54 @@ function computeVariableStats(entries, byDate, variable) {
   return Object.assign({}, variable, { lag: best.lag, effect: best.effect, n: best.n, score });
 }
 
-function runCorrelationEngine(windowDays) {
+// Slider variables get a 3-way (low/mid/high) breakdown instead of a single true/false effect,
+// so the insight card can show a spectrum (e.g. "≤5h: -1.2" vs "7h+: +1.8") instead of one number.
+function computeSliderStats(entries, byDate, variable, outcomeKey) {
+  let best = null;
+  for (let lag = 0; lag <= 4; lag++) {
+    let lowVals = [], midVals = [], highVals = [];
+    entries.forEach(e => {
+      const b = variable.bucket(e);
+      if (b === undefined) return;
+      const delta = outcomeDelta(byDate, addDays(e.date, lag), outcomeKey);
+      if (delta === undefined) return;
+      if (b === 'low') lowVals.push(delta);
+      else if (b === 'high') highVals.push(delta);
+      else midVals.push(delta);
+    });
+    if (lowVals.length === 0 || highVals.length === 0) continue;
+    const n = Math.min(lowVals.length, highVals.length);
+    if (n < 5) continue;
+    const avg = arr => arr.reduce((a,b)=>a+b,0) / arr.length;
+    const lowMean = avg(lowVals), highMean = avg(highVals);
+    const effect = highMean - lowMean;
+    if (!best || Math.abs(effect) > Math.abs(best.effect)) {
+      const baseline = avg(lowVals.concat(midVals, highVals));
+      best = {
+        lag, effect, n, baseline,
+        low: { label: variable.lowLabel, mean: lowMean, n: lowVals.length, delta: lowMean - baseline },
+        high: { label: variable.highLabel, mean: highMean, n: highVals.length, delta: highMean - baseline },
+      };
+    }
+  }
+  if (!best) return null;
+  const score = best.effect * Math.min(best.n / 20, 1);
+  return Object.assign({}, variable, best, { score });
+}
+
+function runCorrelationEngine(windowDays, outcomeKey) {
+  outcomeKey = outcomeKey || 'skinRating';
   let entries = listAllEntries();
   if (windowDays) {
     const cutoff = addDays(getToday(), -windowDays);
     entries = entries.filter(e => e.date >= cutoff);
   }
   const byDate = {}; entries.forEach(e => byDate[e.date] = e);
-  const variables = buildVariables(entries);
-  const all = variables.map(v => computeVariableStats(entries, byDate, v)).filter(r => r !== null);
+  const variables = buildVariables(entries, outcomeKey);
+  const all = variables.map(v => computeVariableStats(entries, byDate, v, outcomeKey)).filter(r => r !== null);
   const helping = all.filter(r => r.score > 0).sort((a,b) => b.score - a.score);
   const hurting = all.filter(r => r.score < 0).sort((a,b) => a.score - b.score);
-  return { helping, hurting, all };
+  return { helping, hurting, all, outcomeKey };
 }
 
 // ============ [INSIGHTS: export] ============
@@ -1238,15 +1193,6 @@ function fallbackCopy(text) {
   try { document.execCommand('copy'); alert('Copied to clipboard'); } catch { alert('Copy failed — please copy manually.'); }
   document.body.removeChild(ta);
 }
-function downloadCsv() {
-  const csv = buildCsv();
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'clarity-export-' + getToday() + '.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 function buildJsonExport() {
   const entries = {};
   listLoggedDates().forEach(ds => { entries[ds] = JSON.parse(localStorage.getItem(entryKey(ds))); });
@@ -1260,6 +1206,22 @@ function downloadJson() {
   a.href = url; a.download = 'clarity-backup-' + getToday() + '.json';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+async function shareJson() {
+  const filename = 'clarity-backup-' + getToday() + '.json';
+  const data = JSON.stringify(buildJsonExport(), null, 2);
+  if (navigator.canShare) {
+    try {
+      const file = new File([data], filename, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Clarity Backup' });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // user cancelled the share sheet
+    }
+  }
+  downloadJson();
 }
 function importJsonFile(event) {
   const file = event.target.files && event.target.files[0];
@@ -1282,46 +1244,81 @@ function importJsonFile(event) {
   reader.readAsText(file);
   event.target.value = '';
 }
+function fmtDelta(d, unit) { return `${d > 0 ? '+' : ''}${d.toFixed(1)}${unit || ''}`; }
 function buildInsightsSummary(engine) {
-  const line = r => `${r.name}: ${r.effect > 0 ? '+' : ''}${r.effect.toFixed(1)} avg skin rating @ ${r.lag}-day lag (n=${r.n})`;
-  let out = 'HELPING:\n';
+  const outcomeInfo = OUTCOMES[engine.outcomeKey] || OUTCOMES.skinRating;
+  const line = r => r.isSlider
+    ? `${r.name}: ${r.low.label} ${fmtDelta(r.low.delta, outcomeInfo.unit)} / ${r.high.label} ${fmtDelta(r.high.delta, outcomeInfo.unit)} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (n=${r.n})`
+    : `${r.name}: ${r.effect > 0 ? '+' : ''}${r.effect.toFixed(1)}${outcomeInfo.unit} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (n=${r.n})`;
+  let out = `HELPING ${outcomeInfo.name.toUpperCase()}:\n`;
   out += engine.helping.length ? engine.helping.map(line).join('\n') : '(none found yet)';
-  out += '\n\nHURTING:\n';
+  out += `\n\nHURTING ${outcomeInfo.name.toUpperCase()}:\n`;
   out += engine.hurting.length ? engine.hurting.map(line).join('\n') : '(none found yet)';
   return out;
 }
 
 // ============ [INSIGHTS: trend charts] ============
-let insightsRangeMode = 'all'; // 'all' | 'week'
-function trendDatesForRange() {
-  if (insightsRangeMode === 'week') return getWeekDates(getToday());
-  return listLoggedDates();
+let insightsRangeMode = '30'; // '30' | '7'
+function lastNDates(n) {
+  const today = getToday();
+  const logged = listLoggedDates();
+  const earliest = logged.length ? logged[0] : today;
+  const span = Math.min(n, daysBetween(earliest, today) + 1); // don't pad with days before tracking started
+  const dates = [];
+  for (let i = span - 1; i >= 0; i--) dates.push(addDays(today, -i));
+  return dates;
 }
-function renderTrendPanel(title, dates, getVal) {
+function trendDatesForRange() {
+  return lastNDates(insightsRangeMode === '7' ? 7 : 30);
+}
+function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
+  const raws = [];
   const bars = dates.map(ds => {
     const e = loadEntry(ds);
     const v = e ? getVal(e) : null;
     if (v === null || v === undefined) return `<div class="trend-day" style="height:4px;background:var(--border);"></div>`;
+    raws.push(v.raw);
     return `<div class="trend-day" style="height:${Math.max(8, Math.min(100, v.pct))}%;background:${v.color};" title="${ds}: ${v.raw}"></div>`;
   }).join('');
-  return `<div class="trend-panel"><div class="trend-panel-title">${title}</div><div class="trend-scroll"><div class="trend-scroll-inner">${bars}</div></div></div>`;
+  const fmt = n => unit ? `${n}${unit}` : `${n}`;
+  const axis = `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
+  let avgLabel = '';
+  if (raws.length) {
+    const avg = Math.round((raws.reduce((a,b)=>a+b,0) / raws.length) * 10) / 10;
+    avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
+  }
+  return `<div class="trend-panel"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner${fit ? ' trend-fit' : ''}">${bars}</div></div></div></div>`;
 }
 function renderAllTrendPanels() {
   const dates = trendDatesForRange();
   const goal = getWaterGoal();
+  const fit = insightsRangeMode === '7'; // few enough bars to stretch across the panel instead of scrolling
   let html = '';
-  html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--green)':e.skinRating>=4?'var(--orange)':'var(--red)'});
-  html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--green)':e.sleepHours>=6?'var(--orange)':'var(--red)'});
-  html += renderTrendPanel('Stress', dates, e => e.stress===null?null:{raw:e.stress, pct:(e.stress/10)*100, color: e.stress<=3?'var(--green)':e.stress<=6?'var(--orange)':'var(--red)'});
-  html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--green)':e.water.total>=goal*0.5?'var(--water)':'var(--orange)'});
+  html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--green)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
+  html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--green)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
+  html += renderTrendPanel('Stress', dates, e => e.stress===null?null:{raw:e.stress, pct:(e.stress/10)*100, color: e.stress<=3?'var(--green)':e.stress<=6?'var(--orange)':'var(--red)'}, 10, null, fit);
+  html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--green)':e.water.total>=goal*0.45?'var(--water)':'var(--red)'}, goal, 'oz', fit);
   return html;
 }
 
 // ============ [INSIGHTS: render] ============
 let insightsWindowMode = 'all'; // 'all' | '90'
+let insightsOutcomeMode = 'skinRating'; // 'skinRating' | 'sleepHours'
+let insightsSectionOpen = false;
+let playbookSectionOpen = false;
 function setInsightsWindow(mode) { insightsWindowMode = mode; renderInsights(); }
 function setInsightsRange(mode) { insightsRangeMode = mode; renderInsights(); }
+function setInsightsOutcome(mode) { insightsOutcomeMode = mode; renderInsights(); }
 
+function renderInsightDetail(r, outcomeInfo) {
+  if (r.isSlider) {
+    const bucket = b => `<b>${escapeHtml(b.label)}</b>: <span class="${b.delta < 0 ? 'eff-bad' : 'eff-good'}">${fmtDelta(b.delta, outcomeInfo.unit)}</span> avg day-over-day change`;
+    return `<div class="insight-spectrum"><span>${bucket(r.low)}</span><span>${bucket(r.high)}</span></div><div class="insight-lag">strongest at ${r.lag}-day lag</div>`;
+  }
+  const cls = r.effect > 0 ? 'eff-good' : 'eff-bad';
+  const sign = r.effect > 0 ? '+' : '';
+  return `<span class="${cls}">${sign}${r.effect.toFixed(1)}${outcomeInfo.unit}</span> avg day-over-day change in ${outcomeInfo.short}, strongest at ${r.lag}-day lag`;
+}
 function renderInsights() {
   const el = document.getElementById('insightsContent');
   const loggedCount = listAllEntries().length;
@@ -1330,47 +1327,104 @@ function renderInsights() {
     el.innerHTML = `<div class="gate-card">
       <div style="font-size:15px;font-weight:600;">${loggedCount}/7 days logged — Insights unlocks soon</div>
       <div class="gate-progress-bar"><div class="gate-progress-fill" style="width:${pct}%"></div></div>
-      <div style="font-size:12px;color:var(--text-dim);">Keep logging daily and the correlation engine will unlock once you have a week of data.</div>
+      <div style="font-size:12px;color:var(--text-dim);">Keep logging daily and the correlation engine, trends, and your personalized Do's and Don'ts will unlock once you have a week of data.</div>
     </div>`;
     return;
   }
 
   const windowDays = insightsWindowMode === '90' ? 90 : null;
-  const engine = runCorrelationEngine(windowDays);
+  const outcomeInfo = OUTCOMES[insightsOutcomeMode];
+  const engine = runCorrelationEngine(windowDays, insightsOutcomeMode);
 
   const helpingHtml = engine.helping.length
-    ? engine.helping.slice(0, 12).map(r => `<div class="insight-card helping"><div class="insight-name">${escapeHtml(r.name)}</div><div class="insight-detail"><span class="eff-good">+${r.effect.toFixed(1)}</span> avg skin rating, strongest at ${r.lag}-day lag (n=${r.n})</div></div>`).join('')
+    ? engine.helping.slice(0, 12).map(r => `<div class="insight-card helping"><div class="insight-name">${escapeHtml(r.name)}</div><div class="insight-detail">${renderInsightDetail(r, outcomeInfo)}</div></div>`).join('')
     : `<div class="no-data-msg">Nothing standing out yet.</div>`;
   const hurtingHtml = engine.hurting.length
-    ? engine.hurting.slice(0, 12).map(r => `<div class="insight-card hurting"><div class="insight-name">${escapeHtml(r.name)}</div><div class="insight-detail"><span class="eff-bad">${r.effect.toFixed(1)}</span> avg skin rating, strongest at ${r.lag}-day lag (n=${r.n})</div></div>`).join('')
+    ? engine.hurting.slice(0, 12).map(r => `<div class="insight-card hurting"><div class="insight-name">${escapeHtml(r.name)}</div><div class="insight-detail">${renderInsightDetail(r, outcomeInfo)}</div></div>`).join('')
     : `<div class="no-data-msg">Nothing standing out yet.</div>`;
 
   el.innerHTML = `
-    <div class="export-row">
-      <button class="export-btn" onclick="downloadCsv()">Download Full CSV</button>
-      <button class="export-btn" onclick="copyToClipboard(buildCsv())">Copy Full CSV to Clipboard</button>
-      <button class="export-btn" onclick="copyToClipboard(buildInsightsSummary(runCorrelationEngine(${windowDays === null ? 'null' : windowDays})))">Copy Insights Summary</button>
-      <button class="export-btn" onclick="downloadJson()">Download Full JSON (for syncing to another device)</button>
-      <label class="export-btn">Import JSON<input type="file" accept="application/json,.json" style="display:none;" onchange="importJsonFile(event)"></label>
-    </div>
-
-    <div class="window-toggle">
-      <button class="window-btn${insightsWindowMode==='all'?' active':''}" onclick="setInsightsWindow('all')">All Time</button>
-      <button class="window-btn${insightsWindowMode==='90'?' active':''}" onclick="setInsightsWindow('90')">Last 90 Days</button>
-    </div>
-
     <div class="insights-section-title">Trends</div>
     <div class="window-toggle">
-      <button class="window-btn${insightsRangeMode==='all'?' active':''}" onclick="setInsightsRange('all')">All Time</button>
-      <button class="window-btn${insightsRangeMode==='week'?' active':''}" onclick="setInsightsRange('week')">This Week</button>
+      <button class="window-btn${insightsRangeMode==='30'?' active':''}" onclick="setInsightsRange('30')">Last 30 Days</button>
+      <button class="window-btn${insightsRangeMode==='7'?' active':''}" onclick="setInsightsRange('7')">Last 7 Days</button>
     </div>
     ${renderAllTrendPanels()}
 
-    <div class="insights-section-title">&#128200; Helping</div>
-    <div class="insight-list">${helpingHtml}</div>
+    <details class="playbook-card dropdown-section"${insightsSectionOpen ? ' open' : ''} ontoggle="insightsSectionOpen = this.open">
+      <summary class="qt-header"><span class="qt-title">Insights</span></summary>
+      <div class="window-toggle">
+        <button class="window-btn${insightsOutcomeMode==='skinRating'?' active':''}" onclick="setInsightsOutcome('skinRating')">Skin Rating</button>
+        <button class="window-btn${insightsOutcomeMode==='sleepHours'?' active':''}" onclick="setInsightsOutcome('sleepHours')">Sleep Hours</button>
+      </div>
 
-    <div class="insights-section-title">&#128201; Hurting</div>
-    <div class="insight-list">${hurtingHtml}</div>
+      <div class="window-toggle">
+        <button class="window-btn${insightsWindowMode==='all'?' active':''}" onclick="setInsightsWindow('all')">All Time</button>
+        <button class="window-btn${insightsWindowMode==='90'?' active':''}" onclick="setInsightsWindow('90')">Last 90 Days</button>
+      </div>
+
+      <div class="export-row">
+        <button class="export-btn" onclick="copyToClipboard(buildInsightsSummary(runCorrelationEngine(${windowDays === null ? 'null' : windowDays}, '${insightsOutcomeMode}')))">Copy Insights Summary</button>
+      </div>
+
+      <div class="insights-section-title">Helping ${escapeHtml(outcomeInfo.name)}</div>
+      <div class="insight-list">${helpingHtml}</div>
+
+      <div class="insights-section-title">Hurting ${escapeHtml(outcomeInfo.name)}</div>
+      <div class="insight-list">${hurtingHtml}</div>
+    </details>
+
+    ${buildDosDontsHtml()}
+  `;
+}
+
+// ============ [DO'S & DON'TS] ============
+function describeInsightAction(r) {
+  if (r.isSlider) {
+    return r.effect > 0
+      ? `Aim for ${r.high.label} ${r.name}`
+      : `Avoid letting ${r.name} reach ${r.high.label}`;
+  }
+  return r.name;
+}
+function buildDosDontsHtml() {
+  let dosRaw = [], dontsRaw = [];
+  Object.keys(OUTCOMES).forEach(outcomeKey => {
+    const outcomeInfo = OUTCOMES[outcomeKey];
+    const engine = runCorrelationEngine(null, outcomeKey);
+    engine.helping.forEach(r => dosRaw.push({ r, outcomeInfo }));
+    engine.hurting.forEach(r => dontsRaw.push({ r, outcomeInfo }));
+  });
+  // Same factor can turn up under more than one outcome (e.g. "How Was Today?" helping both
+  // Skin Rating and Sleep Hours with the same threshold) — merge those into a single card.
+  const mergeEntries = raw => {
+    const byText = new Map();
+    raw.forEach(({ r, outcomeInfo }) => {
+      const text = describeInsightAction(r);
+      if (!byText.has(text)) byText.set(text, { text, outcomeNames: [], score: 0 });
+      const merged = byText.get(text);
+      merged.outcomeNames.push(outcomeInfo.name);
+      merged.score = Math.max(merged.score, Math.abs(r.score));
+    });
+    return Array.from(byText.values()).sort((a,b) => b.score - a.score);
+  };
+  const dos = mergeEntries(dosRaw).slice(0, 8);
+  const donts = mergeEntries(dontsRaw).slice(0, 8);
+
+  const item = (entry, kind, verb) => `<div class="insight-card ${kind}"><div class="insight-name">${escapeHtml(entry.text)}</div><div class="insight-detail">${entry.outcomeNames.map(name => `${verb} ${escapeHtml(name)}`).join('<br>')}</div></div>`;
+  const dosHtml = dos.length ? dos.map(entry => item(entry, 'helping', 'Helps')).join('') : `<div class="no-data-msg">Nothing standing out yet.</div>`;
+  const dontsHtml = donts.length ? donts.map(entry => item(entry, 'hurting', 'Hurts')).join('') : `<div class="no-data-msg">Nothing standing out yet.</div>`;
+
+  return `
+    <details class="playbook-card dropdown-section"${playbookSectionOpen ? ' open' : ''} ontoggle="playbookSectionOpen = this.open">
+      <summary class="qt-header"><span class="qt-title">Personalized Playbook</span></summary>
+      <div class="qt-sub">Your strongest habits, merged across all outcomes</div>
+      <div class="insights-section-title" style="margin-top:0;">Do's</div>
+      <div class="insight-list">${dosHtml}</div>
+
+      <div class="insights-section-title">Don'ts</div>
+      <div class="insight-list">${dontsHtml}</div>
+    </details>
   `;
 }
 
