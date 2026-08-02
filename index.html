@@ -1247,6 +1247,41 @@ function downloadCsv() {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+function buildJsonExport() {
+  const entries = {};
+  listLoggedDates().forEach(ds => { entries[ds] = JSON.parse(localStorage.getItem(entryKey(ds))); });
+  return { version: 1, exportedAt: new Date().toISOString(), waterGoal: getWaterGoal(), entries };
+}
+function downloadJson() {
+  const data = JSON.stringify(buildJsonExport(), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'clarity-backup-' + getToday() + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importJsonFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data.entries !== 'object') throw new Error('bad format');
+      const dates = Object.keys(data.entries);
+      if (!confirm(`Import ${dates.length} day(s) of data? This will overwrite any existing entries for the same dates on this device.`)) return;
+      dates.forEach(ds => localStorage.setItem(entryKey(ds), JSON.stringify(data.entries[ds])));
+      if (data.waterGoal) localStorage.setItem('waterGoal', String(data.waterGoal));
+      alert(`Imported ${dates.length} day(s). Reloading...`);
+      location.reload();
+    } catch (err) {
+      alert('Import failed: file is not a valid Clarity JSON export.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
 function buildInsightsSummary(engine) {
   const line = r => `${r.name}: ${r.effect > 0 ? '+' : ''}${r.effect.toFixed(1)} avg skin rating @ ${r.lag}-day lag (n=${r.n})`;
   let out = 'HELPING:\n';
@@ -1315,6 +1350,8 @@ function renderInsights() {
       <button class="export-btn" onclick="downloadCsv()">Download Full CSV</button>
       <button class="export-btn" onclick="copyToClipboard(buildCsv())">Copy Full CSV to Clipboard</button>
       <button class="export-btn" onclick="copyToClipboard(buildInsightsSummary(runCorrelationEngine(${windowDays === null ? 'null' : windowDays})))">Copy Insights Summary</button>
+      <button class="export-btn" onclick="downloadJson()">Download Full JSON (for syncing to another device)</button>
+      <label class="export-btn">Import JSON<input type="file" accept="application/json,.json" style="display:none;" onchange="importJsonFile(event)"></label>
     </div>
 
     <div class="window-toggle">
