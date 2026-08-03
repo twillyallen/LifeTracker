@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clarity">
+<link rel="apple-touch-icon" href="clarity_logo.png">
+<link rel="icon" href="clarity_logo.png">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -92,6 +94,7 @@ textarea { -webkit-tap-highlight-color:transparent; }
   display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer;
 }
 .tab-btn .tab-icon { font-size:18px; }
+.tab-btn .tab-icon-img { width:20px; height:20px; object-fit:contain; }
 .tab-btn.active { color:var(--accent); background:var(--accent-glow); }
 
 /* ===== [SECTION CARDS] ===================================== */
@@ -166,20 +169,17 @@ textarea { -webkit-tap-highlight-color:transparent; }
 .water-btn { background:var(--surface-hover); border:1px solid var(--border); border-radius:10px; color:var(--water); font-size:13px; font-weight:600; padding:10px 2px; cursor:pointer; transition:all 0.15s; text-align:center; }
 .water-btn:active { transform:scale(0.95); background:var(--water-glow); }
 .water-btn.undo { color:var(--text-dim); font-size:12px; }
+.water-btn.flash { animation:water-btn-flash 0.45s ease-out; }
+@keyframes water-btn-flash { 0%{background:var(--green-glow);border-color:var(--green);color:var(--green);transform:scale(1.08);} 100%{background:var(--surface-hover);border-color:var(--border);color:var(--water);transform:scale(1);} }
+.water-fill.pulse::after { content:''; position:absolute; inset:0; background:var(--green-glow); animation:water-fill-pulse 0.5s ease-out; }
+@keyframes water-fill-pulse { 0%{opacity:1;} 100%{opacity:0;} }
+.water-oz.bump { animation:water-oz-bump 0.35s ease-out; }
+@keyframes water-oz-bump { 0%{transform:scale(1);} 30%{transform:scale(1.18);color:var(--green);} 100%{transform:scale(1);} }
 
 .trend-day { flex:1; border-radius:4px 4px 0 0; transition:height 0.4s; min-height:4px; position:relative; }
 .no-data-msg { text-align:center; font-size:13px; color:var(--text-dim); padding:16px 0; font-weight:500; }
 
 /* ===== [QUICK TAKE] ========================================== */
-.quicktake-card { background:var(--surface); border:1px solid rgba(188,140,255,0.2); border-radius:16px; padding:14px 16px; margin-bottom:14px; }
-.qt-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
-.qt-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-dim); }
-.qt-sub { font-size:12px; color:var(--text-dim); margin-bottom:12px; font-weight:500; }
-.qt-chips { display:flex; flex-wrap:wrap; gap:6px; }
-.qt-chip { display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:8px 10px; flex:1; min-width:84px; }
-.qt-chip-label { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-dim); margin-bottom:3px; text-align:center; }
-.qt-chip-val { font-size:12px; font-weight:600; color:var(--text); text-align:center; }
-.qt-chip-detail { font-size:9px; color:var(--text-dim); margin-top:2px; text-align:center; }
 
 /* ===== [HISTORY] ============================================ */
 .history-list { display:flex; flex-direction:column; gap:8px; }
@@ -190,6 +190,55 @@ textarea { -webkit-tap-highlight-color:transparent; }
 .hr-badge { font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; background:var(--surface-hover); color:var(--text-dim); }
 .back-row { margin-bottom:12px; }
 .back-btn { background:var(--surface); border:1px solid var(--border); color:var(--text-dim); font-size:12px; font-weight:600; padding:8px 14px; border-radius:10px; cursor:pointer; }
+
+/* ===== [SETTINGS] =========================================== */
+.log-topbar { display:flex; justify-content:flex-end; margin-top:-59px; margin-bottom:24px; }
+.settings-gear-btn {
+  width:36px; height:36px; border-radius:10px; border:1px solid var(--border);
+  background:var(--surface); color:var(--text-dim); font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.settings-gear-btn:active { transform:scale(0.94); background:var(--surface-hover); }
+.settings-overlay {
+  position:fixed; inset:0; z-index:90; background:var(--bg);
+  padding: max(env(safe-area-inset-top),12px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  overflow-y:auto; display:none;
+}
+.settings-overlay.active { display:block; }
+.settings-title { font-size:20px; font-weight:700; margin-bottom:14px; }
+.settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.settings-row:last-child { border-bottom:none; }
+.settings-row-label { font-size:14px; font-weight:600; }
+.settings-row-hint { font-size:11px; color:var(--text-dim); margin-top:2px; }
+.settings-input {
+  width:80px; background:var(--surface-hover); border:1px solid var(--border); color:var(--text);
+  font-size:14px; font-weight:600; text-align:center; padding:8px; border-radius:10px;
+}
+.settings-danger-btn {
+  background:var(--red-glow); border:1px solid rgba(248,81,73,0.3); color:var(--red);
+  font-size:13px; font-weight:600; padding:12px; border-radius:12px; cursor:pointer; text-align:center; width:100%;
+}
+.settings-danger-btn:active { transform:scale(0.98); }
+.settings-subsection { padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--border); }
+.settings-subsection:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+.settings-subsection-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
+.product-chip-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.product-chip { display:flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--surface-hover); color:var(--text); font-size:12px; font-weight:600; padding:8px 8px 8px 14px; border-radius:20px; }
+.product-chip-remove { background:none; border:none; color:var(--text-dim); font-size:15px; line-height:1; cursor:pointer; padding:2px 4px; }
+.product-chip-remove:active { color:var(--red); }
+.product-empty-hint { font-size:12px; color:var(--text-dim); font-weight:500; margin-bottom:10px; }
+.product-add-row { display:flex; gap:8px; }
+.product-add-input { flex:1; background:var(--surface-hover); border:1px solid var(--border); color:var(--text); font-size:13px; padding:10px 12px; border-radius:10px; }
+.product-add-btn { background:var(--accent-glow); border:1px solid var(--accent); color:var(--accent); font-size:13px; font-weight:600; padding:10px 14px; border-radius:10px; cursor:pointer; }
+.product-add-btn:active { transform:scale(0.96); }
+.product-cap-hint { font-size:11px; color:var(--text-dim); font-weight:600; }
+.habit-add-block { margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); }
+.habit-add-label { font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; }
+.habit-product-subeditor { margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,0.02); }
+.habit-product-subeditor-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.habit-product-subeditor-title { font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
+.habit-product-subeditor-remove { background:none; border:none; color:var(--text-dim); font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; }
+.habit-product-subeditor-remove:active { color:var(--red); }
 
 /* ===== [INSIGHTS] ============================================ */
 .gate-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px 16px; text-align:center; }
@@ -241,6 +290,9 @@ textarea { -webkit-tap-highlight-color:transparent; }
 
 <!-- ===== TODAY SCREEN ===== -->
 <div class="screen active" id="screen-today">
+  <div class="log-topbar">
+    <button class="settings-gear-btn" onclick="openSettings()" aria-label="Settings"><img src="settings.png" alt="" style="width:18px;height:18px;object-fit:contain;"></button>
+  </div>
   <div id="todayContent"></div>
 </div>
 
@@ -265,10 +317,16 @@ textarea { -webkit-tap-highlight-color:transparent; }
   </div>
 </div>
 
+<!-- ===== SETTINGS OVERLAY ===== -->
+<div class="screen settings-overlay" id="screen-settings">
+  <div class="back-row"><button class="back-btn" onclick="closeSettings()">&larr; Back</button></div>
+  <div id="settingsContent"></div>
+</div>
+
 <div class="tab-bar">
-  <button class="tab-btn active" id="tabBtn-today" onclick="switchTab('today')"><span class="tab-icon">&#128221;</span>Log</button>
-  <button class="tab-btn" id="tabBtn-insights" onclick="switchTab('insights')"><span class="tab-icon">&#128200;</span>Insights</button>
-  <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')"><span class="tab-icon">&#128197;</span>History</button>
+  <button class="tab-btn active" id="tabBtn-today" onclick="switchTab('today')"><img class="tab-icon-img" src="log.png" alt="">Log</button>
+  <button class="tab-btn" id="tabBtn-insights" onclick="switchTab('insights')"><img class="tab-icon-img" src="insights.png" alt="">Insights</button>
+  <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')"><img class="tab-icon-img" src="history.png" alt="">History</button>
 </div>
 
 <script>
@@ -301,9 +359,135 @@ const PRODUCTS = {
   pmActive: ["Adapalene","Paula's Choice BHA Liquid Exfoliant"],
   sleepAid: ["Melatonin","ZzzQuil"],
 };
+const MAX_PRODUCTS = 5;
+function loadProductCatalogOverrides() {
+  try {
+    const raw = localStorage.getItem('productCatalog');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    Object.keys(PRODUCTS).forEach(cat => {
+      if (Array.isArray(saved[cat])) {
+        PRODUCTS[cat].length = 0;
+        PRODUCTS[cat].push(...saved[cat].slice(0, MAX_PRODUCTS));
+      }
+    });
+  } catch {}
+}
+loadProductCatalogOverrides();
+function saveProductCatalog() {
+  const data = {};
+  Object.keys(PRODUCTS).forEach(cat => { data[cat] = PRODUCTS[cat]; });
+  localStorage.setItem('productCatalog', JSON.stringify(data));
+}
+
+// External Products: user-configurable bedtime toggles (e.g. Mouth Tape, Nose Strip,
+// Humidifier). Each name becomes its own independent Yes/No field on the Log page —
+// see buildBedtimeFields()/rebuildBedtimeFields() below.
+let EXTERNAL_PRODUCTS = ['Mouth Tape', 'Nose Strip'];
+(function loadExternalProducts() {
+  try {
+    const raw = localStorage.getItem('externalProducts');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved)) EXTERNAL_PRODUCTS = saved.slice(0, MAX_PRODUCTS);
+    } else {
+      localStorage.setItem('externalProducts', JSON.stringify(EXTERNAL_PRODUCTS));
+    }
+  } catch {}
+})();
+function saveExternalProducts() { localStorage.setItem('externalProducts', JSON.stringify(EXTERNAL_PRODUCTS)); }
+
+// Custom Lifestyle Habits: user-defined habits (up to MAX_CUSTOM_HABITS), each a Yes/No
+// toggle, a 1-10 scale, or a product (Yes/No + pick one from a per-habit product list).
+// Appended onto the end of the 'Lifestyle' section's fields — see
+// buildLifestyleFields()/rebuildLifestyleFields() below. Each habit keeps a stable generated
+// id (rather than being keyed by name) so renaming would be safe if ever added.
+// { id, name, type: 'toggle' | 'scale' | 'product', products?: string[],
+//   min?, max?, theme?, notches? (scale-only overrides; default 1-10/'good'/['1','','10']) } —
+// pre-seeded with the habits that used to be hardcoded fields (see LEGACY_HABIT_MIGRATION and
+// migrateLegacyVitamins); ids match the old flat keys. 'product' habits carry their own capped
+// product list, edited per-habit in Settings (see renderHabitProductEditor/addHabitProduct/
+// removeHabitProduct below).
+// HABIT_SEED_VERSION tracks which of these have been forward-filled onto existing installs
+// (see loadCustomHabits below) — v1 shipped workout/bible/masturbation, v2 added stress/vitamins.
+const HABIT_SEED_VERSION = 2;
+const DEFAULT_SEEDED_HABITS = [
+  { id: 'workout', name: 'Workout', type: 'toggle' },
+  { id: 'bible', name: 'Bible', type: 'toggle' },
+  { id: 'masturbation', name: 'Masturbation', type: 'toggle' },
+  { id: 'stress', name: 'Stress', type: 'scale', min: 0, theme: 'bad', notches: ['Calm', '', 'Overwhelmed'] },
+  { id: 'vitamins', name: 'Vitamins', type: 'product', products: ['Zinc', 'Fish Oil', 'Magnesium Glycinate'] },
+];
+let CUSTOM_HABITS = DEFAULT_SEEDED_HABITS;
+const MAX_CUSTOM_HABITS = 7;
+function sanitizeCustomHabit(h) {
+  const type = h.type === 'scale' ? 'scale' : h.type === 'product' ? 'product' : 'toggle';
+  const out = { id: String(h.id), name: String(h.name).slice(0, 40), type };
+  if (type === 'product') out.products = Array.isArray(h.products) ? h.products.filter(p => typeof p === 'string').slice(0, MAX_PRODUCTS) : [];
+  if (type === 'scale') {
+    if (Number.isFinite(h.min)) out.min = h.min;
+    if (h.theme === 'bad') out.theme = 'bad';
+    if (Array.isArray(h.notches) && h.notches.length === 3) out.notches = h.notches.map(n => String(n).slice(0, 20));
+  }
+  return out;
+}
+(function loadCustomHabits() {
+  try {
+    const raw = localStorage.getItem('customHabits');
+    const seededVersion = parseInt(localStorage.getItem('habitSeedVersion'), 10) || 0;
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved)) CUSTOM_HABITS = saved.filter(h => h && h.id && h.name).slice(0, MAX_CUSTOM_HABITS).map(sanitizeCustomHabit);
+      // One-time forward-fill: add any seeded habits introduced since this install last saved
+      // (matched by id), without reviving ones the user has since deleted on purpose.
+      if (seededVersion < HABIT_SEED_VERSION) {
+        DEFAULT_SEEDED_HABITS.forEach(seed => {
+          if (CUSTOM_HABITS.length >= MAX_CUSTOM_HABITS || CUSTOM_HABITS.some(h => h.id === seed.id)) return;
+          CUSTOM_HABITS.push(sanitizeCustomHabit(seed));
+        });
+        saveCustomHabits();
+      }
+    } else {
+      localStorage.setItem('customHabits', JSON.stringify(CUSTOM_HABITS));
+    }
+    localStorage.setItem('habitSeedVersion', String(HABIT_SEED_VERSION));
+  } catch {}
+})();
+function saveCustomHabits() { localStorage.setItem('customHabits', JSON.stringify(CUSTOM_HABITS)); }
+
+function externalProductFieldKey(name) { return 'ext:' + name; }
+function buildBedtimeFields() {
+  return [
+    { key:'sleepAid', type:'usedProduct', label:'Sleep Aid', productOptions:PRODUCTS.sleepAid },
+    ...EXTERNAL_PRODUCTS.map(name => ({ key: externalProductFieldKey(name), type:'toggle', label:name })),
+  ];
+}
+// SECTIONS.find by title — matched against the 'Bedtime' section title string below.
+function rebuildBedtimeFields() {
+  SECTIONS.find(s => s.title === 'Bedtime').fields = buildBedtimeFields();
+}
+
+function customHabitFieldKey(id) { return 'habit:' + id; }
+// Registers a slider config for scale-type habits into SLIDERS so the generic slider
+// renderer/drag handler (which look up SLIDERS[field.key]) work for dynamic habit keys too.
+function buildCustomHabitFields() {
+  return CUSTOM_HABITS.map(h => {
+    const key = customHabitFieldKey(h.id);
+    if (h.type === 'scale') {
+      const min = h.min ?? 1;
+      const cfg = { min, max:10, step:1, label:h.name, theme: h.theme || 'good', notches: h.notches || [String(min), '', '10'] };
+      SLIDERS[key] = cfg;
+      return { key, type:'slider', slider:cfg };
+    }
+    if (h.type === 'product') {
+      return { key, type:'usedProduct', label:h.name, productOptions: h.products || [] };
+    }
+    return { key, type:'toggle', label:h.name };
+  });
+}
+
 const BREAKOUT_LOCATIONS = ["Cheeks","Forehead","Jaw/Chin","Nose","Other"];
 const STRESS_SOURCES = ["Work Shift","Bad Day at Work","Life Worries","Other"];
-const VITAMINS = ["None","Zinc","Fish Oil","Magnesium Glycinate"];
 
 const SLIDERS = {
   skinRating:  { min:0, max:10, step:1,   label:'Skin Rating',   theme:'good', notches:['Breakout','','Flawless'] },
@@ -314,7 +498,6 @@ const SLIDERS = {
   dairyIntake: { min:0, max:10, step:1,   label:'Dairy Intake',  theme:'bad',  notches:['None','','A Lot'] },
   alcoholIntake:{min:0, max:10, step:1,   label:'Alcohol Intake',theme:'bad',  notches:['None','','Heavy'] },
   fastFoodIntensity:{min:0,max:10,step:1, label:'Fast Food',     theme:'bad',  notches:['None','','A Lot'] },
-  stress:      { min:0, max:10, step:1,   label:'Stress',        theme:'bad',  notches:['Calm','','Overwhelmed'] },
   moodRating:  { min:0, max:10, step:1,   label:'How Was Today?',theme:'good', notches:[':(','',':)'],
     labels:['Terrible Day','Bad Day','Rough Day','Tough Day','Meh Day','Okay Day','Decent Day','Good Day','Great Day','Awesome Day','Amazing Day'] },
 };
@@ -357,9 +540,9 @@ function defaultEntry(ds) {
     water: { total: 0, history: [] },
     skinRating: null,
     breakoutLocations: [],
-    amCleanse: { type: null, product: null },
-    amMoisturizer: { used: null, product: null },
-    amSunscreen: { used: null, product: null },
+    amCleanse: { type: null, products: [] },
+    amMoisturizer: { used: null, products: [] },
+    amSunscreen: { used: null, products: [] },
     sleepHours: null,
     sleepInterrupted: null,
     wakeEnergy: null,
@@ -368,30 +551,68 @@ function defaultEntry(ds) {
     dairyIntake: null,
     alcoholIntake: null,
     fastFoodIntensity: null,
-    workout: null,
-    bible: null,
-    stress: null,
     stressSources: [],
-    vitamins: [],
-    masturbation: null,
-    pmWash: { used: null, product: null },
-    pmActive: { used: null, product: null },
-    pmMoisturizer: { used: null, product: null },
+    pmWash: { used: null, products: [] },
+    pmActive: { used: null, products: [] },
+    pmMoisturizer: { used: null, products: [] },
     vaseline: null,
-    sleepAid: { used: null, product: null },
-    mouthTape: null,
-    noseStrip: null,
+    sleepAid: { used: null, products: [] },
+    ...Object.fromEntries(EXTERNAL_PRODUCTS.map(name => [externalProductFieldKey(name), null])),
+    ...Object.fromEntries(CUSTOM_HABITS.map(h => [customHabitFieldKey(h.id), h.type === 'product' ? { used: null, products: [] } : null])),
     moodRating: null,
   };
 }
 
+// Bedtime used to hardcode Mouth Tape/Nose Strip as fixed fields; they're now just the
+// default External Products. Old entries still have the old flat keys — migrate them onto
+// the new ext:<name> keys at read time (non-destructively; the old keys are left in storage).
+const LEGACY_EXTERNAL_MIGRATION = { mouthTape: 'Mouth Tape', noseStrip: 'Nose Strip' };
+// Lifestyle used to hardcode Workout/Bible/Masturbation as fixed toggle fields; they're now
+// pre-seeded Custom Habits (see CUSTOM_HABITS default above) so they're editable/removable
+// like any other habit. Old entries still have the old flat keys — migrate them onto the
+// new habit:<id> keys at read time (non-destructively; the old keys are left in storage).
+const LEGACY_HABIT_MIGRATION = { workout: 'workout', bible: 'bible', masturbation: 'masturbation', stress: 'stress' };
+// Vitamins used to be a multi-select chips field (e.g. ['Zinc','Fish Oil'] taken the same day);
+// it's now a product habit — and since product habits allow multiple picks too, every non-'None'
+// selection carries over intact (no data loss). An all-'None' day becomes "used: false"; an
+// empty list is left unlogged.
+function migrateLegacyVitamins(parsed, merged) {
+  if (!Array.isArray(parsed.vitamins) || parsed.vitamins.length === 0) return;
+  const key = customHabitFieldKey('vitamins');
+  const nonNone = parsed.vitamins.filter(v => v !== 'None');
+  merged[key] = { used: nonNone.length > 0, products: nonNone };
+}
+// usedProduct/cleanse3way fields used to store a single .product string; they now store a
+// .products array (multiple can be selected at once). Migrate any old-shape values at read
+// time — this covers every such field, fixed (Cleanser, Moisturizer, ...) and custom alike.
+function migrateLegacyProductFields(merged) {
+  SECTIONS.forEach(section => section.fields.forEach(field => {
+    if (field.type !== 'usedProduct' && field.type !== 'cleanse3way') return;
+    const v = merged[field.key];
+    if (!v || typeof v !== 'object' || Array.isArray(v.products)) return;
+    v.products = (typeof v.product === 'string' && v.product) ? [v.product] : [];
+  }));
+}
 function loadEntry(ds) {
   try {
     const raw = localStorage.getItem(entryKey(ds));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     // merge onto default so newly-added fields are always present
-    return Object.assign(defaultEntry(ds), parsed);
+    const merged = Object.assign(defaultEntry(ds), parsed);
+    Object.keys(LEGACY_EXTERNAL_MIGRATION).forEach(oldKey => {
+      if (parsed[oldKey] === undefined) return;
+      const newKey = externalProductFieldKey(LEGACY_EXTERNAL_MIGRATION[oldKey]);
+      if (parsed[newKey] === undefined) merged[newKey] = parsed[oldKey];
+    });
+    Object.keys(LEGACY_HABIT_MIGRATION).forEach(oldKey => {
+      if (parsed[oldKey] === undefined) return;
+      const newKey = customHabitFieldKey(LEGACY_HABIT_MIGRATION[oldKey]);
+      if (parsed[newKey] === undefined) merged[newKey] = parsed[oldKey];
+    });
+    migrateLegacyVitamins(parsed, merged);
+    migrateLegacyProductFields(merged);
+    return merged;
   } catch { return null; }
 }
 
@@ -407,19 +628,19 @@ function hasAnyData(e) {
   if (e.sleepInterrupted !== null) return true;
   if (e.wakeEnergy !== null) return true;
   if ([e.fruitIntake, e.veggieIntake, e.dairyIntake, e.alcoholIntake, e.fastFoodIntensity].some(v => v !== null)) return true;
-  if (e.workout !== null) return true;
-  if (e.bible !== null) return true;
-  if (e.stress !== null) return true;
   if (e.stressSources && e.stressSources.length) return true;
-  if (e.vitamins && e.vitamins.length) return true;
-  if (e.masturbation !== null) return true;
   if (e.pmWash && e.pmWash.used !== null) return true;
   if (e.pmActive && e.pmActive.used !== null) return true;
   if (e.pmMoisturizer && e.pmMoisturizer.used !== null) return true;
   if (e.vaseline !== null) return true;
   if (e.sleepAid && e.sleepAid.used !== null) return true;
-  if (e.mouthTape !== null) return true;
-  if (e.noseStrip !== null) return true;
+  if (Object.keys(e).some(k => k.indexOf('ext:') === 0 && e[k] !== null)) return true;
+  // habit: values are plain (toggle/scale) or an { used, product } object (product-type habits).
+  if (Object.keys(e).some(k => {
+    if (k.indexOf('habit:') !== 0) return false;
+    const v = e[k];
+    return (v && typeof v === 'object') ? v.used !== null : v !== null;
+  })) return true;
   if (e.moodRating !== null) return true;
   return false;
 }
@@ -451,6 +672,22 @@ if (!localStorage.getItem('waterGoal')) localStorage.setItem('waterGoal', String
 
 // ============ [SCHEMA] ============
 // Drives form rendering, completion %, and correlation-variable discovery.
+// Stress Sources is a fixed field but its visibility depends on the (now custom-habit) Stress
+// meter's value, so it's spliced in right after wherever Stress renders — otherwise it'd
+// always render before Stress (fixed fields render before custom-habit fields) and show up
+// disconnected from the meter that triggers it.
+function buildLifestyleFields() {
+  const fields = buildCustomHabitFields();
+  const stressKey = customHabitFieldKey('stress');
+  const stressSourcesField = { key:'stressSources', type:'chips', label:'Stress Sources', chipOptions:STRESS_SOURCES, showIf:e=>e[stressKey]!==null && e[stressKey]>5, excludeFromCompletion:true };
+  const stressIdx = fields.findIndex(f => f.key === stressKey);
+  fields.splice(stressIdx === -1 ? fields.length : stressIdx + 1, 0, stressSourcesField);
+  return fields;
+}
+// SECTIONS.find by title — matched against the 'Lifestyle' section title string below.
+function rebuildLifestyleFields() {
+  SECTIONS.find(s => s.title === 'Lifestyle').fields = buildLifestyleFields();
+}
 const SECTIONS = [
   { title: 'Sleep', fields: [
     { key:'sleepHours', type:'slider', slider:SLIDERS.sleepHours },
@@ -471,25 +708,14 @@ const SECTIONS = [
     { key:'alcoholIntake', type:'slider', slider:SLIDERS.alcoholIntake },
     { key:'fastFoodIntensity', type:'slider', slider:SLIDERS.fastFoodIntensity },
   ]},
-  { title: 'Lifestyle', fields: [
-    { key:'workout', type:'toggle', label:'Workout' },
-    { key:'bible', type:'toggle', label:'Bible' },
-    { key:'stress', type:'slider', slider:SLIDERS.stress },
-    { key:'stressSources', type:'chips', label:'Stress Sources', chipOptions:STRESS_SOURCES, showIf:e=>e.stress!==null && e.stress>5, excludeFromCompletion:true },
-    { key:'vitamins', type:'chips', label:'Vitamins', chipOptions:VITAMINS },
-    { key:'masturbation', type:'toggle', label:'Masturbation' },
-  ]},
+  { title: 'Lifestyle', fields: buildLifestyleFields() },
   { title: 'PM Skincare', fields: [
     { key:'pmWash', type:'usedProduct', label:'Wash', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
     { key:'pmActive', type:'usedProduct', label:'Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'pmMoisturizer', type:'usedProduct', label:'Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'vaseline', type:'toggle', label:'Vaseline', outcomes:['skinRating'] },
   ]},
-  { title: 'Bedtime', fields: [
-    { key:'sleepAid', type:'usedProduct', label:'Sleep Aid', productOptions:PRODUCTS.sleepAid },
-    { key:'mouthTape', type:'toggle', label:'Mouth Tape' },
-    { key:'noseStrip', type:'toggle', label:'Nose Strip' },
-  ]},
+  { title: 'Bedtime', fields: buildBedtimeFields() },
   { title: 'Reflection', fields: [
     { key:'moodRating', type:'slider', slider:SLIDERS.moodRating },
   ]},
@@ -536,7 +762,7 @@ function renderSliderField(field, e) {
   return `
     <div class="field-group">
       <div class="field-label-row">
-        <span class="field-label">${cfg.label}</span>
+        <span class="field-label">${escapeHtml(cfg.label)}</span>
         <span class="slider-value ${valClass}">${displayVal}</span>
       </div>
       <div class="slider-track slider-theme-${cfg.theme}" data-field="${field.key}" data-min="${cfg.min}" data-max="${cfg.max}" data-step="${cfg.step}">
@@ -559,10 +785,10 @@ function renderToggleField(field, e) {
   const noClass = positive ? 'no' : 'yes';
   return `
     <div class="field-group">
-      <div class="field-label-row"><span class="field-label">${field.label}</span></div>
+      <div class="field-label-row"><span class="field-label">${escapeHtml(field.label)}</span></div>
       <div class="toggle-row">
-        <button class="toggle-btn${val===true?' on '+yesClass:''}" data-action="toggle" data-field="${field.key}" data-value="true">Yes</button>
-        <button class="toggle-btn${val===false?' on '+noClass:''}" data-action="toggle" data-field="${field.key}" data-value="false">No</button>
+        <button class="toggle-btn${val===true?' on '+yesClass:''}" data-action="toggle" data-field="${escapeAttr(field.key)}" data-value="true">Yes</button>
+        <button class="toggle-btn${val===false?' on '+noClass:''}" data-action="toggle" data-field="${escapeAttr(field.key)}" data-value="false">No</button>
       </div>
     </div>`;
 }
@@ -592,11 +818,12 @@ function renderUsedProductField(field, e) {
   const v = e[field.key];
   let productHtml = '';
   if (v.used === true) {
-    productHtml = `<div class="chip-row" style="margin-top:8px;">${field.productOptions.map(p => `<button class="chip${v.product===p?' selected':''}" data-action="product" data-field="${field.key}" data-value="${escapeAttr(p)}">${p}</button>`).join('')}</div>`;
+    const selected = v.products || [];
+    productHtml = `<div class="chip-row" style="margin-top:8px;">${field.productOptions.map(p => `<button class="chip${selected.includes(p)?' selected':''}" data-action="product" data-field="${field.key}" data-value="${escapeAttr(p)}">${escapeHtml(p)}</button>`).join('')}</div>`;
   }
   return `
     <div class="field-group">
-      <div class="field-label-row"><span class="field-label">${field.label}</span></div>
+      <div class="field-label-row"><span class="field-label">${escapeHtml(field.label)}</span></div>
       <div class="toggle-row">
         <button class="toggle-btn${v.used===true?' on yes':''}" data-action="used" data-field="${field.key}" data-value="true">Yes</button>
         <button class="toggle-btn${v.used===false?' on no':''}" data-action="used" data-field="${field.key}" data-value="false">No</button>
@@ -608,7 +835,8 @@ function renderCleanse3wayField(field, e) {
   const v = e[field.key];
   let productHtml = '';
   if (v.type === 'wash') {
-    productHtml = `<div class="chip-row" style="margin-top:8px;">${field.productOptions.map(p => `<button class="chip${v.product===p?' selected':''}" data-action="cleanse-product" data-field="${field.key}" data-value="${escapeAttr(p)}">${p}</button>`).join('')}</div>`;
+    const selected = v.products || [];
+    productHtml = `<div class="chip-row" style="margin-top:8px;">${field.productOptions.map(p => `<button class="chip${selected.includes(p)?' selected':''}" data-action="cleanse-product" data-field="${field.key}" data-value="${escapeAttr(p)}">${escapeHtml(p)}</button>`).join('')}</div>`;
   }
   return `
     <div class="field-group">
@@ -685,6 +913,49 @@ function renderWaterWidget(e) {
     </div>`;
 }
 
+// Runs right after mutateAndSave's full re-render has already committed the
+// final state to the DOM (fresh nodes, no prior transition state to build on).
+// To make the fill/number still animate from the pre-click values, we rewind
+// the new nodes to the old values, then advance them forward on the next frame.
+function animateWaterAdd(container, oldTotal, amountKey) {
+  const goal = getWaterGoal();
+  const newTotal = activeEntry.water.total;
+  const fill = container.querySelector('.water-fill');
+  const ozEl = container.querySelector('.water-oz');
+  const btn = container.querySelector(`.water-btn[data-action="water-add"][data-amount="${amountKey}"]`);
+
+  if (btn) {
+    btn.classList.add('flash');
+    btn.addEventListener('animationend', () => btn.classList.remove('flash'), { once: true });
+  }
+
+  if (fill) {
+    const oldPct = Math.min((oldTotal / goal) * 100, 100);
+    const newPct = Math.min((newTotal / goal) * 100, 100);
+    fill.style.transition = 'none';
+    fill.style.height = oldPct + '%';
+    fill.classList.add('pulse');
+    fill.addEventListener('animationend', () => fill.classList.remove('pulse'), { once: true });
+    void fill.offsetHeight; // force reflow so the rewind above is committed before we animate forward
+    fill.style.transition = '';
+    requestAnimationFrame(() => { fill.style.height = newPct + '%'; });
+  }
+
+  if (ozEl) {
+    ozEl.classList.add('bump');
+    ozEl.addEventListener('animationend', () => ozEl.classList.remove('bump'), { once: true });
+    const duration = 400;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      ozEl.textContent = Math.round(oldTotal + (newTotal - oldTotal) * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
 function renderSectionsHtml(e) {
   return SECTIONS.map(section => `
     <div class="section">
@@ -701,9 +972,7 @@ function renderDailyView() {
   let html = '';
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
-  html += `<div id="quickTakeWrap"></div>`;
   container.innerHTML = html;
-  renderQuickTake();
 }
 
 function mutateAndSave(mutator) {
@@ -743,21 +1012,32 @@ function setupDelegatedHandlers(containerId) {
       mutateAndSave(e => {
         const cur = e[field].used === val;
         e[field].used = cur ? null : val;
-        if (e[field].used !== true) e[field].product = null;
+        if (e[field].used !== true) e[field].products = [];
       });
     } else if (action === 'product') {
-      mutateAndSave(e => { e[field].product = (e[field].product === t.dataset.value) ? null : t.dataset.value; });
+      mutateAndSave(e => {
+        const products = e[field].products || (e[field].products = []);
+        const idx = products.indexOf(t.dataset.value);
+        if (idx >= 0) products.splice(idx, 1); else products.push(t.dataset.value);
+      });
     } else if (action === 'cleanse-type') {
       const val = t.dataset.value;
       mutateAndSave(e => {
         e[field].type = (e[field].type === val) ? null : val;
-        if (e[field].type !== 'wash') e[field].product = null;
+        if (e[field].type !== 'wash') e[field].products = [];
       });
     } else if (action === 'cleanse-product') {
-      mutateAndSave(e => { e[field].product = (e[field].product === t.dataset.value) ? null : t.dataset.value; });
+      mutateAndSave(e => {
+        const products = e[field].products || (e[field].products = []);
+        const idx = products.indexOf(t.dataset.value);
+        if (idx >= 0) products.splice(idx, 1); else products.push(t.dataset.value);
+      });
     } else if (action === 'water-add') {
       const amt = parseInt(t.dataset.amount, 10);
+      const amountKey = t.dataset.amount;
+      const oldTotal = activeEntry.water.total;
       mutateAndSave(e => { e.water.history.push(amt); e.water.total = Math.max(0, e.water.total + amt); });
+      animateWaterAdd(el, oldTotal, amountKey);
     } else if (action === 'water-undo') {
       mutateAndSave(e => {
         if (!e.water.history.length) return;
@@ -850,60 +1130,6 @@ function initSliderDrag(containerId) {
   });
 }
 
-// ============ [QUICK TAKE] ============
-function renderQuickTake() {
-  const wrap = document.getElementById('quickTakeWrap');
-  if (!wrap) return;
-  const e = activeEntry;
-  if (e.date !== getToday()) { wrap.innerHTML = ''; return; }
-  const yesterdayDs = addDays(e.date, -1);
-  const yesterday = loadEntry(yesterdayDs);
-  const gateOk = e.skinRating !== null && yesterday && hasAnyData(yesterday) && completionPct(yesterday) >= 50;
-  if (!gateOk) { wrap.innerHTML = ''; return; }
-
-  const loggedDays = listAllEntries().length;
-  if (loggedDays < 7) {
-    // hardcoded starter set
-    const sleepColor = yesterday.sleepHours===null ? null : yesterday.sleepHours>=7?'var(--green)':yesterday.sleepHours>=6?'var(--orange)':'var(--red)';
-    const dairyColor = yesterday.dairyIntake===null ? null : yesterday.dairyIntake<=3?'var(--green)':yesterday.dairyIntake<=6?'var(--orange)':'var(--red)';
-    const alcoholColor = yesterday.alcoholIntake===null ? null : yesterday.alcoholIntake<=1?'var(--green)':yesterday.alcoholIntake<=4?'var(--orange)':'var(--red)';
-    const workoutColor = yesterday.workout===null ? null : yesterday.workout ? 'var(--green)' : 'var(--text-dim)';
-    const chip = (label, val, color) => `<div class="qt-chip"><span class="qt-chip-label">${label}</span><span class="qt-chip-val" style="color:${color||'var(--text-dim)'};">${val}</span></div>`;
-    wrap.innerHTML = `<div class="quicktake-card">
-      <div class="qt-header"><span class="qt-title">&#10024; Quick Take</span></div>
-      <div class="qt-sub">Yesterday's habits that may have influenced today's skin</div>
-      <div class="qt-chips">
-        ${chip('Sleep', yesterday.sleepHours!==null?yesterday.sleepHours+'h':'—', sleepColor)}
-        ${chip('Dairy', yesterday.dairyIntake!==null?yesterday.dairyIntake+'/10':'—', dairyColor)}
-        ${chip('Alcohol', yesterday.alcoholIntake!==null?yesterday.alcoholIntake+'/10':'—', alcoholColor)}
-        ${chip('Workout', yesterday.workout===null?'—':yesterday.workout?'Yes':'No', workoutColor)}
-      </div>
-    </div>`;
-    return;
-  }
-
-  const engine = runCorrelationEngine(null);
-  const candidates = engine.all
-    .filter(r => r.classify(yesterday) !== undefined)
-    .sort((a,b) => Math.abs(b.score) - Math.abs(a.score))
-    .slice(0, 4);
-  if (candidates.length === 0) { wrap.innerHTML = ''; return; }
-  const chips = candidates.map(r => {
-    const sign = r.effect > 0 ? '+' : '';
-    const color = r.effect > 0 ? 'var(--green)' : 'var(--red)';
-    return `<div class="qt-chip">
-      <span class="qt-chip-label">${escapeHtml(r.name)}</span>
-      <span class="qt-chip-val">${escapeHtml(r.formatValue(yesterday))}</span>
-      <span class="qt-chip-detail" style="color:${color};">${sign}${r.effect.toFixed(1)} @ ${r.lag}d lag</span>
-    </div>`;
-  }).join('');
-  wrap.innerHTML = `<div class="quicktake-card">
-    <div class="qt-header"><span class="qt-title">&#10024; Quick Take</span></div>
-    <div class="qt-sub">Your top habits correlated with skin outcomes, as logged yesterday</div>
-    <div class="qt-chips">${chips}</div>
-  </div>`;
-}
-
 // ============ [TABS] ============
 function switchTab(tab) {
   ['today','insights','history'].forEach(t => {
@@ -913,6 +1139,321 @@ function switchTab(tab) {
   if (tab === 'today') openDailyView('todayContent', getToday());
   else if (tab === 'insights') renderInsights();
   else if (tab === 'history') renderHistoryList();
+}
+
+// ============ [SETTINGS] ============
+function openSettings() {
+  renderSettings();
+  document.getElementById('screen-settings').classList.add('active');
+}
+
+function closeSettings() {
+  document.getElementById('screen-settings').classList.remove('active');
+}
+
+function setWaterGoal(value) {
+  const v = parseInt(value, 10);
+  if (Number.isFinite(v) && v > 0) {
+    localStorage.setItem('waterGoal', String(v));
+    if (activeContainerId === 'todayContent') renderDailyView();
+  }
+}
+
+function clearAllData() {
+  if (!confirm('Delete all logged entries? This cannot be undone.')) return;
+  listLoggedDates().forEach(ds => localStorage.removeItem(entryKey(ds)));
+  localStorage.setItem('waterGoal', String(WATER_GOAL_DEFAULT));
+  renderSettings();
+  if (activeContainerId === 'todayContent') openDailyView('todayContent', getToday());
+  refreshHistoryListIfVisible();
+}
+
+// ---- Product catalog editing ----
+// Adding/removing a habit, external product, or product-catalog entry changes what
+// defaultEntry() produces, but activeEntry was already constructed under the old schema —
+// it won't have (or may wrongly still have) the affected key. Patch in any newly-expected
+// keys before re-rendering so field renderers (e.g. renderUsedProductField, which
+// dereferences .used on the value) never see an undefined value for a field that now exists.
+function fillMissingEntryDefaults(entry) {
+  const defaults = defaultEntry(entry.date);
+  Object.keys(defaults).forEach(k => { if (!(k in entry)) entry[k] = defaults[k]; });
+}
+function syncAfterCatalogChange() {
+  if (activeContainerId === 'todayContent' || activeContainerId === 'historyDetailContent') {
+    fillMissingEntryDefaults(activeEntry);
+    renderDailyView();
+  }
+  refreshHistoryListIfVisible();
+}
+function addProduct(categoryKey, rawName) {
+  const arr = PRODUCTS[categoryKey];
+  if (!arr) return;
+  const name = String(rawName || '').trim().slice(0, 60);
+  if (!name || arr.length >= MAX_PRODUCTS) return;
+  if (arr.some(p => p.toLowerCase() === name.toLowerCase())) return;
+  arr.push(name);
+  saveProductCatalog();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function removeProduct(categoryKey, name) {
+  const arr = PRODUCTS[categoryKey];
+  if (!arr) return;
+  const idx = arr.indexOf(name);
+  if (idx === -1) return;
+  arr.splice(idx, 1);
+  saveProductCatalog();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function addExternalProduct(rawName) {
+  const name = String(rawName || '').trim().slice(0, 60);
+  if (!name || EXTERNAL_PRODUCTS.length >= MAX_PRODUCTS) return;
+  if (EXTERNAL_PRODUCTS.some(p => p.toLowerCase() === name.toLowerCase())) return;
+  EXTERNAL_PRODUCTS.push(name);
+  saveExternalProducts();
+  rebuildBedtimeFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function removeExternalProduct(name) {
+  const idx = EXTERNAL_PRODUCTS.indexOf(name);
+  if (idx === -1) return;
+  EXTERNAL_PRODUCTS.splice(idx, 1);
+  saveExternalProducts();
+  rebuildBedtimeFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function addCustomHabit(rawName, type) {
+  const name = String(rawName || '').trim().slice(0, 40);
+  if (!name || CUSTOM_HABITS.length >= MAX_CUSTOM_HABITS) return;
+  if (CUSTOM_HABITS.some(h => h.name.toLowerCase() === name.toLowerCase())) return;
+  const id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const t = type === 'scale' ? 'scale' : type === 'product' ? 'product' : 'toggle';
+  const habit = { id, name, type: t };
+  if (t === 'product') habit.products = [];
+  CUSTOM_HABITS.push(habit);
+  saveCustomHabits();
+  rebuildLifestyleFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function addHabitProduct(habitId, rawName) {
+  const h = CUSTOM_HABITS.find(x => x.id === habitId && x.type === 'product');
+  if (!h) return;
+  if (!Array.isArray(h.products)) h.products = [];
+  const name = String(rawName || '').trim().slice(0, 60);
+  if (!name || h.products.length >= MAX_PRODUCTS) return;
+  if (h.products.some(p => p.toLowerCase() === name.toLowerCase())) return;
+  h.products.push(name);
+  saveCustomHabits();
+  rebuildLifestyleFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function removeHabitProduct(habitId, name) {
+  const h = CUSTOM_HABITS.find(x => x.id === habitId && x.type === 'product');
+  if (!h) return;
+  const idx = (h.products || []).indexOf(name);
+  if (idx === -1) return;
+  h.products.splice(idx, 1);
+  saveCustomHabits();
+  rebuildLifestyleFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function removeCustomHabit(id) {
+  const idx = CUSTOM_HABITS.findIndex(h => h.id === id);
+  if (idx === -1) return;
+  CUSTOM_HABITS.splice(idx, 1);
+  saveCustomHabits();
+  rebuildLifestyleFields();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+
+// ---- Settings render + delegated handlers (capped product-list editor) ----
+function renderCappedListEditor({ title, items, removeAction, addAction, extraAttr }) {
+  const atCap = items.length >= MAX_PRODUCTS;
+  const chips = items.length
+    ? `<div class="product-chip-row">${items.map(name => `
+        <span class="product-chip">${escapeHtml(name)}<button type="button" class="product-chip-remove" data-action="${removeAction}" ${extraAttr} data-name="${escapeAttr(name)}" aria-label="Remove ${escapeAttr(name)}">&times;</button></span>`).join('')}</div>`
+    : `<div class="product-empty-hint">No items yet</div>`;
+  const addRow = atCap
+    ? `<div class="product-cap-hint">${items.length}/${MAX_PRODUCTS} — remove one to add another</div>`
+    : `<div class="product-add-row">
+        <input type="text" class="product-add-input" data-role="product-add-input" ${extraAttr} maxlength="60" placeholder="Add…">
+        <button type="button" class="product-add-btn" data-action="${addAction}" ${extraAttr}>Add</button>
+      </div>`;
+  return `<div class="settings-subsection">
+    <div class="settings-subsection-title">${escapeHtml(title)}</div>
+    ${chips}${addRow}
+  </div>`;
+}
+function renderProductEditor(categoryKey, title) {
+  return renderCappedListEditor({ title, items: PRODUCTS[categoryKey], removeAction:'remove-product', addAction:'add-product', extraAttr:`data-category="${categoryKey}"` });
+}
+function renderExternalProductEditor() {
+  return renderCappedListEditor({ title:'External Products', items: EXTERNAL_PRODUCTS, removeAction:'remove-external-product', addAction:'add-external-product', extraAttr:'' });
+}
+function habitTypeLabel(type) { return type === 'scale' ? '1-10 Scale' : type === 'product' ? 'Product' : 'Yes/No'; }
+function renderHabitProductEditor(h) {
+  const items = h.products || [];
+  const atCap = items.length >= MAX_PRODUCTS;
+  const chips = items.length
+    ? `<div class="product-chip-row">${items.map(name => `
+        <span class="product-chip">${escapeHtml(name)}<button type="button" class="product-chip-remove" data-action="remove-habit-product" data-habit-id="${escapeAttr(h.id)}" data-name="${escapeAttr(name)}" aria-label="Remove ${escapeAttr(name)}">&times;</button></span>`).join('')}</div>`
+    : `<div class="product-empty-hint">No products yet</div>`;
+  const addRow = atCap
+    ? `<div class="product-cap-hint">${items.length}/${MAX_PRODUCTS} — remove one to add another</div>`
+    : `<div class="product-add-row">
+        <input type="text" class="product-add-input" data-role="habit-product-add-input" data-habit-id="${escapeAttr(h.id)}" maxlength="60" placeholder="Add product…">
+        <button type="button" class="product-add-btn" data-action="add-habit-product" data-habit-id="${escapeAttr(h.id)}">Add</button>
+      </div>`;
+  return `<div class="habit-product-subeditor">
+    <div class="habit-product-subeditor-header">
+      <div class="habit-product-subeditor-title">${escapeHtml(h.name)} Products</div>
+      <button type="button" class="habit-product-subeditor-remove" data-action="remove-custom-habit" data-id="${escapeAttr(h.id)}" aria-label="Delete ${escapeAttr(h.name)} habit">&times;</button>
+    </div>
+    ${chips}${addRow}
+  </div>`;
+}
+function renderCustomHabitsEditor() {
+  const atCap = CUSTOM_HABITS.length >= MAX_CUSTOM_HABITS;
+  const chips = CUSTOM_HABITS.length
+    ? `<div class="product-chip-row">${CUSTOM_HABITS.map(h => `
+        <span class="product-chip">${escapeHtml(h.name)} <span style="opacity:0.6;">(${habitTypeLabel(h.type)})</span><button type="button" class="product-chip-remove" data-action="remove-custom-habit" data-id="${escapeAttr(h.id)}" aria-label="Remove ${escapeAttr(h.name)}">&times;</button></span>`).join('')}</div>`
+    : `<div class="product-empty-hint">No habits yet</div>`;
+  const productHabitEditors = CUSTOM_HABITS.filter(h => h.type === 'product').map(renderHabitProductEditor).join('');
+  const addRow = atCap
+    ? `<div class="product-cap-hint">${CUSTOM_HABITS.length}/${MAX_CUSTOM_HABITS} — remove one to add another</div>`
+    : `<div class="habit-add-label">Add New Habit</div>
+      <div class="product-add-row" style="flex-direction:column;align-items:stretch;">
+        <input type="text" class="product-add-input" data-role="habit-add-input" maxlength="40" placeholder="Habit name…">
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn neutral on" data-role="habit-type-btn" data-type="toggle" data-action="set-habit-type">Yes/No</button>
+          <button type="button" class="toggle-btn neutral" data-role="habit-type-btn" data-type="scale" data-action="set-habit-type">1-10</button>
+          <button type="button" class="toggle-btn neutral" data-role="habit-type-btn" data-type="product" data-action="set-habit-type">Product</button>
+        </div>
+        <button type="button" class="product-add-btn" data-action="add-custom-habit">Add Habit</button>
+      </div>`;
+  return `<div class="settings-subsection">
+    <div class="settings-subsection-title">Lifestyle Habits</div>
+    ${chips}
+    ${productHabitEditors}
+    <div class="habit-add-block">${addRow}</div>
+  </div>`;
+}
+
+let settingsDelegatedHandlersReady = false;
+function setupSettingsDelegatedHandlers() {
+  if (settingsDelegatedHandlersReady) return;
+  settingsDelegatedHandlersReady = true;
+  const el = document.getElementById('settingsContent');
+  el.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-action]');
+    if (!t) return;
+    const action = t.dataset.action;
+    if (action === 'remove-product') removeProduct(t.dataset.category, t.dataset.name);
+    else if (action === 'remove-external-product') removeExternalProduct(t.dataset.name);
+    else if (action === 'remove-custom-habit') removeCustomHabit(t.dataset.id);
+    else if (action === 'remove-habit-product') removeHabitProduct(t.dataset.habitId, t.dataset.name);
+    else if (action === 'add-product' || action === 'add-external-product') {
+      const input = t.parentElement.querySelector('[data-role="product-add-input"]');
+      if (!input) return;
+      if (action === 'add-product') addProduct(t.dataset.category, input.value);
+      else addExternalProduct(input.value);
+    } else if (action === 'add-habit-product') {
+      const input = t.parentElement.querySelector('[data-role="habit-product-add-input"]');
+      if (!input) return;
+      addHabitProduct(t.dataset.habitId, input.value);
+    } else if (action === 'set-habit-type') {
+      t.parentElement.querySelectorAll('[data-role="habit-type-btn"]').forEach(b => b.classList.toggle('on', b === t));
+    } else if (action === 'add-custom-habit') {
+      const wrap = t.parentElement;
+      const input = wrap.querySelector('[data-role="habit-add-input"]');
+      const typeBtn = wrap.querySelector('[data-role="habit-type-btn"].on');
+      if (!input) return;
+      addCustomHabit(input.value, typeBtn ? typeBtn.dataset.type : 'toggle');
+    }
+  });
+  el.addEventListener('keydown', ev => {
+    const productInput = ev.target.closest('[data-role="product-add-input"]');
+    const habitInput = ev.target.closest('[data-role="habit-add-input"]');
+    const habitProductInput = ev.target.closest('[data-role="habit-product-add-input"]');
+    if ((!productInput && !habitInput && !habitProductInput) || ev.key !== 'Enter') return;
+    ev.preventDefault();
+    if (productInput) {
+      const btn = productInput.parentElement.querySelector('[data-action="add-product"], [data-action="add-external-product"]');
+      if (btn) btn.click();
+    } else if (habitProductInput) {
+      const btn = habitProductInput.parentElement.querySelector('[data-action="add-habit-product"]');
+      if (btn) btn.click();
+    } else {
+      const btn = habitInput.parentElement.querySelector('[data-action="add-custom-habit"]');
+      if (btn) btn.click();
+    }
+  });
+}
+
+// Open/closed state for each Settings dropdown, tracked outside renderSettings() so it
+// survives the innerHTML rebuild that happens on every add/remove product action.
+let settingsWaterOpen = false;
+let settingsSkincareOpen = false;
+let settingsLifestyleOpen = false;
+let settingsBedtimeOpen = false;
+let settingsDataOpen = false;
+
+function renderSettings() {
+  const wrap = document.getElementById('settingsContent');
+  wrap.innerHTML = `
+    <div class="settings-title">Settings</div>
+    <details class="section dropdown-section"${settingsWaterOpen ? ' open' : ''} ontoggle="settingsWaterOpen = this.open">
+      <summary class="section-header"><span class="section-title">Water</span></summary>
+      <div class="section-body">
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Daily Water Goal</div>
+            <div class="settings-row-hint">oz per day</div>
+          </div>
+          <input class="settings-input" type="number" min="1" value="${getWaterGoal()}" onchange="setWaterGoal(this.value)">
+        </div>
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsSkincareOpen ? ' open' : ''} ontoggle="settingsSkincareOpen = this.open">
+      <summary class="section-header"><span class="section-title">Skincare Products</span></summary>
+      <div class="section-body">
+        ${renderProductEditor('wash', 'Cleansers')}
+        ${renderProductEditor('amMoisturizer', 'Moisturizers')}
+        ${renderProductEditor('sunscreen', 'Sunscreens')}
+        ${renderProductEditor('pmActive', 'Toners & Active Ingredients')}
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsLifestyleOpen ? ' open' : ''} ontoggle="settingsLifestyleOpen = this.open">
+      <summary class="section-header"><span class="section-title">Lifestyle</span></summary>
+      <div class="section-body">
+        ${renderCustomHabitsEditor()}
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsBedtimeOpen ? ' open' : ''} ontoggle="settingsBedtimeOpen = this.open">
+      <summary class="section-header"><span class="section-title">Bedtime Products</span></summary>
+      <div class="section-body">
+        ${renderProductEditor('sleepAid', 'Sleep Aid')}
+        ${renderExternalProductEditor()}
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsDataOpen ? ' open' : ''} ontoggle="settingsDataOpen = this.open">
+      <summary class="section-header"><span class="section-title">Data</span></summary>
+      <div class="section-body">
+        <div class="export-row">
+          <button class="export-btn" onclick="shareJson()">Share JSON</button>
+          <label class="export-btn">Import JSON<input type="file" accept="application/json,.json" style="display:none;" onchange="importJsonFile(event)"></label>
+          <button class="export-btn" onclick="copyToClipboard(buildCsv())">Copy CSV</button>
+        </div>
+        <button class="settings-danger-btn" onclick="clearAllData()">Clear All Data</button>
+      </div>
+    </details>`;
 }
 
 // ============ [HISTORY SCREEN] ============
@@ -1001,7 +1542,7 @@ function buildVariables(entries, outcomeKey) {
         formatValue: e => e[field.key].used === true ? 'Yes' : e[field.key].used === false ? 'No' : '—',
       });
       const products = new Set();
-      entries.forEach(e => { const p = e[field.key] && e[field.key].product; if (p) products.add(p); });
+      entries.forEach(e => { const f = e[field.key]; if (f && Array.isArray(f.products)) f.products.forEach(p => products.add(p)); });
       products.forEach(prod => {
         vars.push({
           id: field.key + '.product:' + prod, name: field.label + ': ' + prod,
@@ -1009,33 +1550,38 @@ function buildVariables(entries, outcomeKey) {
             const f = e[field.key];
             if (!f || f.used === null || f.used === undefined) return undefined;
             if (f.used === false) return false;
-            if (!f.product) return undefined;
-            return f.product === prod;
+            if (!f.products || f.products.length === 0) return undefined;
+            return f.products.includes(prod);
           },
-          formatValue: e => (e[field.key].used === true && e[field.key].product === prod) ? 'Used' : 'Not used',
+          formatValue: e => (e[field.key].used === true && (e[field.key].products || []).includes(prod)) ? 'Used' : 'Not used',
         });
       });
 
     } else if (field.type === 'cleanse3way') {
+      // 'none'/'rinse' are single states; 'wash' now allows multiple products at once, so each
+      // distinct wash product used across history becomes its own candidate value alongside them.
       const values = new Set();
-      entries.forEach(e => { const c = e[field.key]; if (c && c.type) values.add(c.type === 'wash' ? c.product : c.type); });
+      entries.forEach(e => {
+        const c = e[field.key];
+        if (!c || !c.type) return;
+        if (c.type === 'wash') (c.products || []).forEach(p => values.add(p));
+        else values.add(c.type);
+      });
       values.forEach(val => {
-        if (!val) return;
         const display = val === 'rinse' ? 'Rinse' : val === 'none' ? 'None' : val;
         vars.push({
           id: field.key + ':' + val, name: field.label + ': ' + display,
           classify: e => {
             const c = e[field.key];
             if (!c || !c.type) return undefined;
-            if (c.type === 'wash' && !c.product) return undefined;
-            const cv = c.type === 'wash' ? c.product : c.type;
-            return cv === val;
+            if (val === 'rinse' || val === 'none') return c.type === val;
+            return c.type === 'wash' ? (c.products || []).includes(val) : false;
           },
           formatValue: e => {
             const c = e[field.key];
             if (!c || !c.type) return '—';
-            const cv = c.type === 'wash' ? c.product : c.type;
-            return cv === val ? 'Yes' : 'No';
+            if (val === 'rinse' || val === 'none') return c.type === val ? 'Yes' : 'No';
+            return (c.type === 'wash' && (c.products || []).includes(val)) ? 'Yes' : 'No';
           },
         });
       });
@@ -1138,11 +1684,11 @@ const CSV_COLUMNS = [
   ['Skin_Rating', e => e.skinRating],
   ['Breakout_Locations', e => e.breakoutLocations.join(';')],
   ['AM_Cleanse_Type', e => e.amCleanse.type],
-  ['AM_Cleanse_Product', e => e.amCleanse.product],
+  ['AM_Cleanse_Products', e => e.amCleanse.products.join(';')],
   ['AM_Moisturizer_Used', e => e.amMoisturizer.used],
-  ['AM_Moisturizer_Product', e => e.amMoisturizer.product],
+  ['AM_Moisturizer_Products', e => e.amMoisturizer.products.join(';')],
   ['AM_Sunscreen_Used', e => e.amSunscreen.used],
-  ['AM_Sunscreen_Product', e => e.amSunscreen.product],
+  ['AM_Sunscreen_Products', e => e.amSunscreen.products.join(';')],
   ['Sleep_Hours', e => e.sleepHours],
   ['Sleep_Interrupted', e => e.sleepInterrupted],
   ['Wake_Energy', e => e.wakeEnergy],
@@ -1151,23 +1697,16 @@ const CSV_COLUMNS = [
   ['Dairy_Intake', e => e.dairyIntake],
   ['Alcohol_Intake', e => e.alcoholIntake],
   ['Fast_Food_Intensity', e => e.fastFoodIntensity],
-  ['Workout', e => e.workout],
-  ['Bible', e => e.bible],
-  ['Stress', e => e.stress],
   ['Stress_Sources', e => e.stressSources.join(';')],
-  ['Vitamins', e => e.vitamins.join(';')],
-  ['Masturbation', e => e.masturbation],
   ['PM_Wash_Used', e => e.pmWash.used],
-  ['PM_Wash_Product', e => e.pmWash.product],
+  ['PM_Wash_Products', e => e.pmWash.products.join(';')],
   ['PM_Active_Used', e => e.pmActive.used],
-  ['PM_Active_Product', e => e.pmActive.product],
+  ['PM_Active_Products', e => e.pmActive.products.join(';')],
   ['PM_Moisturizer_Used', e => e.pmMoisturizer.used],
-  ['PM_Moisturizer_Product', e => e.pmMoisturizer.product],
+  ['PM_Moisturizer_Products', e => e.pmMoisturizer.products.join(';')],
   ['Vaseline', e => e.vaseline],
   ['Sleep_Aid_Used', e => e.sleepAid.used],
-  ['Sleep_Aid_Product', e => e.sleepAid.product],
-  ['Mouth_Tape', e => e.mouthTape],
-  ['Nose_Strip', e => e.noseStrip],
+  ['Sleep_Aid_Products', e => e.sleepAid.products.join(';')],
   ['Mood_Rating', e => e.moodRating],
 ];
 function csvCell(v) {
@@ -1175,10 +1714,29 @@ function csvCell(v) {
   const s = String(v);
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
 }
+// External Products are user-configurable, so their CSV columns are generated from the
+// current EXTERNAL_PRODUCTS list at export time rather than hardcoded in CSV_COLUMNS.
+function externalProductCsvHeader(name) { return 'External_' + name.replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+function customHabitCsvHeader(h) { return 'Habit_' + h.name.replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+// Product-type habits store { used, product } rather than a plain value, so they need two
+// CSV columns (mirrors AM_Cleanse_Type/AM_Cleanse_Product and friends in CSV_COLUMNS above).
+function customHabitCsvColumns(h) {
+  const header = customHabitCsvHeader(h);
+  if (h.type === 'product') {
+    return [
+      [header + '_Used', e => e[customHabitFieldKey(h.id)].used],
+      [header + '_Products', e => e[customHabitFieldKey(h.id)].products.join(';')],
+    ];
+  }
+  return [[header, e => e[customHabitFieldKey(h.id)]]];
+}
 function buildCsv() {
   const entries = listAllEntries();
-  const header = CSV_COLUMNS.map(c => c[0]).join(',');
-  const rows = entries.map(e => CSV_COLUMNS.map(c => csvCell(c[1](e))).join(','));
+  const columns = CSV_COLUMNS
+    .concat(EXTERNAL_PRODUCTS.map(name => [externalProductCsvHeader(name), e => e[externalProductFieldKey(name)]]))
+    .concat(CUSTOM_HABITS.flatMap(h => customHabitCsvColumns(h)));
+  const header = columns.map(c => c[0]).join(',');
+  const rows = entries.map(e => columns.map(c => csvCell(c[1](e))).join(','));
   return [header, ...rows].join('\n');
 }
 function copyToClipboard(text) {
@@ -1196,7 +1754,15 @@ function fallbackCopy(text) {
 function buildJsonExport() {
   const entries = {};
   listLoggedDates().forEach(ds => { entries[ds] = JSON.parse(localStorage.getItem(entryKey(ds))); });
-  return { version: 1, exportedAt: new Date().toISOString(), waterGoal: getWaterGoal(), entries };
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    waterGoal: getWaterGoal(),
+    productCatalog: Object.fromEntries(Object.keys(PRODUCTS).map(k => [k, PRODUCTS[k]])),
+    externalProducts: EXTERNAL_PRODUCTS,
+    customHabits: CUSTOM_HABITS,
+    entries,
+  };
 }
 function downloadJson() {
   const data = JSON.stringify(buildJsonExport(), null, 2);
@@ -1235,6 +1801,9 @@ function importJsonFile(event) {
       if (!confirm(`Import ${dates.length} day(s) of data? This will overwrite any existing entries for the same dates on this device.`)) return;
       dates.forEach(ds => localStorage.setItem(entryKey(ds), JSON.stringify(data.entries[ds])));
       if (data.waterGoal) localStorage.setItem('waterGoal', String(data.waterGoal));
+      if (data.productCatalog) localStorage.setItem('productCatalog', JSON.stringify(data.productCatalog));
+      if (Array.isArray(data.externalProducts)) localStorage.setItem('externalProducts', JSON.stringify(data.externalProducts));
+      if (Array.isArray(data.customHabits)) localStorage.setItem('customHabits', JSON.stringify(data.customHabits));
       alert(`Imported ${dates.length} day(s). Reloading...`);
       location.reload();
     } catch (err) {
@@ -1296,7 +1865,7 @@ function renderAllTrendPanels() {
   let html = '';
   html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--green)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
   html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--green)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
-  html += renderTrendPanel('Stress', dates, e => e.stress===null?null:{raw:e.stress, pct:(e.stress/10)*100, color: e.stress<=3?'var(--green)':e.stress<=6?'var(--orange)':'var(--red)'}, 10, null, fit);
+  html += renderTrendPanel('Stress', dates, e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)'}; }, 10, null, fit);
   html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--green)':e.water.total>=goal*0.45?'var(--water)':'var(--red)'}, goal, 'oz', fit);
   return html;
 }
@@ -1431,6 +2000,7 @@ function buildDosDontsHtml() {
 // ============ [INIT] ============
 setupDelegatedHandlers('todayContent');
 setupDelegatedHandlers('historyDetailContent');
+setupSettingsDelegatedHandlers();
 initSliderDrag('todayContent');
 initSliderDrag('historyDetailContent');
 openDailyView('todayContent', getToday());
