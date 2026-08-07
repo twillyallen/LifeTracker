@@ -2951,9 +2951,13 @@ function startTutorial() {
       <div class="tutorial-text" id="tutorialText"></div>
       <div class="tutorial-tap-hint">Tap to continue</div>
     </div>`;
-  const scrollY = window.scrollY;
+  // Whatever tab/scroll position the user was left at (e.g. mid-scroll on Insights, or the
+  // page having scrolled behind the onboarding overlay) shouldn't carry into the tutorial —
+  // the first spotlight target (the header's settings gear) only exists at the top of the
+  // page, so pin to top before measuring anything or the spotlight renders off-screen.
+  window.scrollTo(0, 0);
   document.body.style.position = 'fixed';
-  document.body.style.top = `-${scrollY}px`;
+  document.body.style.top = '0';
   document.body.style.left = '0';
   document.body.style.right = '0';
   document.body.style.overflow = 'hidden';
@@ -2963,7 +2967,7 @@ function startTutorial() {
     document.body.style.left = '';
     document.body.style.right = '';
     document.body.style.overflow = '';
-    window.scrollTo(0, scrollY);
+    window.scrollTo(0, 0);
   }
 
   document.body.appendChild(overlay);
