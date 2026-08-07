@@ -412,6 +412,11 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .insight-detail .eff-bad { color:var(--red); font-weight:600; }
 .insight-spectrum { display:flex; flex-direction:column; gap:2px; }
 .insight-lag { margin-top:4px; }
+.insight-card.preview {
+  background:linear-gradient(135deg, rgba(76,140,245,0.05), var(--surface) 60%);
+  border-left:3px dashed var(--accent);
+}
+.insight-preview-progress { font-size:11px; font-weight:600; color:var(--accent); margin-top:6px; }
 .insights-section-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-dim); margin:16px 0 8px; }
 .playbook-card {
   background:linear-gradient(160deg, rgba(76,140,245,0.05), var(--surface) 55%);
@@ -1847,9 +1852,14 @@ function outcomeDelta(byDate, ds, outcomeKey) {
   return day[outcomeKey] - prev[outcomeKey];
 }
 
+// MIN_RELIABLE_N is the bar for a "reliable" insight (helping/hurting lists). Candidates that
+// never reach it aren't discarded silently — the best under-threshold lag is kept as a
+// `qualified:false` preview (Reciprocity: give the user an early, honestly-labeled taste of the
+// pattern with a concrete "X of 5 needed" instead of nothing at all).
+const MIN_RELIABLE_N = 5;
 function computeVariableStats(entries, byDate, variable, outcomeKey) {
   if (variable.isSlider) return computeSliderStats(entries, byDate, variable, outcomeKey);
-  let best = null;
+  let best = null, preview = null;
   for (let lag = 0; lag <= 4; lag++) {
     let trueVals = [], falseVals = [];
     entries.forEach(e => {
@@ -1861,21 +1871,27 @@ function computeVariableStats(entries, byDate, variable, outcomeKey) {
     });
     if (trueVals.length === 0 || falseVals.length === 0) continue;
     const n = Math.min(trueVals.length, falseVals.length);
-    if (n < 5) continue;
     const meanTrue = trueVals.reduce((a,b)=>a+b,0) / trueVals.length;
     const meanFalse = falseVals.reduce((a,b)=>a+b,0) / falseVals.length;
     const effect = meanTrue - meanFalse;
+    if (n < MIN_RELIABLE_N) {
+      if (!preview || n > preview.n) preview = { lag, effect, n };
+      continue;
+    }
     if (!best || Math.abs(effect) > Math.abs(best.effect)) best = { lag, effect, n };
   }
-  if (!best) return null;
-  const score = best.effect * Math.min(best.n / 20, 1);
-  return Object.assign({}, variable, { lag: best.lag, effect: best.effect, n: best.n, score });
+  if (best) {
+    const score = best.effect * Math.min(best.n / 20, 1);
+    return Object.assign({}, variable, best, { score, qualified: true });
+  }
+  if (preview) return Object.assign({}, variable, preview, { needed: MIN_RELIABLE_N, qualified: false });
+  return null;
 }
 
 // Slider variables get a 3-way (low/mid/high) breakdown instead of a single true/false effect,
 // so the insight card can show a spectrum (e.g. "≤5h: -1.2" vs "7h+: +1.8") instead of one number.
 function computeSliderStats(entries, byDate, variable, outcomeKey) {
-  let best = null;
+  let best = null, preview = null;
   for (let lag = 0; lag <= 4; lag++) {
     let lowVals = [], midVals = [], highVals = [];
     entries.forEach(e => {
@@ -1889,22 +1905,27 @@ function computeSliderStats(entries, byDate, variable, outcomeKey) {
     });
     if (lowVals.length === 0 || highVals.length === 0) continue;
     const n = Math.min(lowVals.length, highVals.length);
-    if (n < 5) continue;
     const avg = arr => arr.reduce((a,b)=>a+b,0) / arr.length;
     const lowMean = avg(lowVals), highMean = avg(highVals);
     const effect = highMean - lowMean;
-    if (!best || Math.abs(effect) > Math.abs(best.effect)) {
-      const baseline = avg(lowVals.concat(midVals, highVals));
-      best = {
-        lag, effect, n, baseline,
-        low: { label: variable.lowLabel, mean: lowMean, n: lowVals.length, delta: lowMean - baseline },
-        high: { label: variable.highLabel, mean: highMean, n: highVals.length, delta: highMean - baseline },
-      };
+    const baseline = avg(lowVals.concat(midVals, highVals));
+    const candidate = {
+      lag, effect, n, baseline,
+      low: { label: variable.lowLabel, mean: lowMean, n: lowVals.length, delta: lowMean - baseline },
+      high: { label: variable.highLabel, mean: highMean, n: highVals.length, delta: highMean - baseline },
+    };
+    if (n < MIN_RELIABLE_N) {
+      if (!preview || n > preview.n) preview = candidate;
+      continue;
     }
+    if (!best || Math.abs(effect) > Math.abs(best.effect)) best = candidate;
   }
-  if (!best) return null;
-  const score = best.effect * Math.min(best.n / 20, 1);
-  return Object.assign({}, variable, best, { score });
+  if (best) {
+    const score = best.effect * Math.min(best.n / 20, 1);
+    return Object.assign({}, variable, best, { score, qualified: true });
+  }
+  if (preview) return Object.assign({}, variable, preview, { needed: MIN_RELIABLE_N, qualified: false });
+  return null;
 }
 
 function runCorrelationEngine(windowDays, outcomeKey) {
@@ -1917,9 +1938,12 @@ function runCorrelationEngine(windowDays, outcomeKey) {
   const byDate = {}; entries.forEach(e => byDate[e.date] = e);
   const variables = buildVariables(entries, outcomeKey);
   const all = variables.map(v => computeVariableStats(entries, byDate, v, outcomeKey)).filter(r => r !== null);
-  const helping = all.filter(r => r.score > 0).sort((a,b) => b.score - a.score);
-  const hurting = all.filter(r => r.score < 0).sort((a,b) => a.score - b.score);
-  return { helping, hurting, all, outcomeKey };
+  const qualified = all.filter(r => r.qualified);
+  const helping = qualified.filter(r => r.score > 0).sort((a,b) => b.score - a.score);
+  const hurting = qualified.filter(r => r.score < 0).sort((a,b) => a.score - b.score);
+  // Closest-to-unlocking first, so the preview surfaces whatever the user is nearest to earning.
+  const preview = all.filter(r => !r.qualified).sort((a,b) => b.n - a.n);
+  return { helping, hurting, all, preview, outcomeKey };
 }
 
 // ============ [INSIGHTS: export] ============
@@ -2062,8 +2086,8 @@ function fmtDelta(d, unit) { return `${d > 0 ? '+' : ''}${d.toFixed(1)}${unit ||
 function buildInsightsSummary(engine) {
   const outcomeInfo = OUTCOMES[engine.outcomeKey] || OUTCOMES.skinRating;
   const line = r => r.isSlider
-    ? `${r.name}: ${r.low.label} ${fmtDelta(r.low.delta, outcomeInfo.unit)} / ${r.high.label} ${fmtDelta(r.high.delta, outcomeInfo.unit)} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (n=${r.n})`
-    : `${r.name}: ${r.effect > 0 ? '+' : ''}${r.effect.toFixed(1)}${outcomeInfo.unit} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (n=${r.n})`;
+    ? `${r.name}: ${r.low.label} ${fmtDelta(r.low.delta, outcomeInfo.unit)} / ${r.high.label} ${fmtDelta(r.high.delta, outcomeInfo.unit)} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (backed by ${r.n} logs)`
+    : `${r.name}: ${r.effect > 0 ? '+' : ''}${r.effect.toFixed(1)}${outcomeInfo.unit} avg day-over-day change in ${outcomeInfo.short} @ ${r.lag}-day lag (backed by ${r.n} logs)`;
   let out = `HELPING ${outcomeInfo.name.toUpperCase()}:\n`;
   out += engine.helping.length ? engine.helping.map(line).join('\n') : '(none found yet)';
   out += `\n\nHURTING ${outcomeInfo.name.toUpperCase()}:\n`;
@@ -2140,6 +2164,27 @@ function renderInsightDetail(r, outcomeInfo) {
   const sign = r.effect > 0 ? '+' : '';
   return `<span class="${cls}">${sign}${r.effect.toFixed(1)}${outcomeInfo.unit}</span> avg day-over-day change in ${outcomeInfo.short}, strongest at ${r.lag}-day lag`;
 }
+// Reciprocity: give the user a real, honestly-caveated taste of what the engine is starting to
+// see before the full 7-day gate opens, instead of holding everything back until the paywall
+// moment. Only kicks in once there are enough logged days for the engine to compute anything at
+// all (fewer than 3 days can't even produce a single day-over-day comparison).
+function renderPreGateInsightPreview(loggedCount) {
+  if (loggedCount < 3) return '';
+  const engine = runCorrelationEngine(null, 'skinRating');
+  const previews = engine.preview.filter(r => r.n > 0).slice(0, 3);
+  if (!previews.length) return '';
+  return `
+    <div class="insights-section-title" style="margin-top:20px;">Early pattern preview</div>
+    <div class="insight-list">
+      ${previews.map(r => `
+        <div class="insight-card preview">
+          <div class="insight-name">${escapeHtml(r.name)}</div>
+          <div class="insight-detail">${renderInsightDetail(r, OUTCOMES.skinRating)}</div>
+          <div class="insight-preview-progress">${r.n} of ${r.needed} logs needed for a reliable read</div>
+        </div>`).join('')}
+    </div>
+    <div class="no-data-msg" style="padding-top:2px;">Early read, not yet reliable — keep logging to confirm it.</div>`;
+}
 function renderInsights() {
   const el = document.getElementById('insightsContent');
   const loggedCount = listAllEntries().length;
@@ -2151,7 +2196,8 @@ function renderInsights() {
       <div style="font-size:12px;font-weight:600;color:var(--text-dim);letter-spacing:0.4px;margin-top:2px;">${loggedCount} of 7 days logged</div>
       <div class="gate-progress-bar"><div class="gate-progress-fill" style="width:${pct}%"></div></div>
       <div style="font-size:12px;color:var(--text-dim);">Keep logging daily and the correlation engine, trends, and your personalized Do's and Don'ts will unlock once you have a week of data.</div>
-    </div>`;
+    </div>
+    ${renderPreGateInsightPreview(loggedCount)}`;
     return;
   }
 
