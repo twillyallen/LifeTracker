@@ -51,6 +51,9 @@
   --green-glow: rgba(0,230,118,0.22);
   --green-pop: #00e658;
   --green-pop-glow: rgba(26,255,140,0.18);
+  --chart-good: var(--green-pop);
+  --chart-good-glow: var(--green-pop-glow);
+  --chart-water: var(--water);
   --water: #22d3ee;
   --water-glow: rgba(34,211,238,0.16);
   --orange: #fb923c;
@@ -75,11 +78,11 @@
    "Clarity" light — soft white surfaces, muted greys, deepened
    accent hues so they still hold contrast against white. */
 :root[data-theme="light"] {
-  --bg: #c2bfbf;
+  --bg: #b4b4b4;
   --bg-solid: #e7e9ed;
   --glow-blue: rgba(59,130,246,0.10);
   --glow-green: rgba(16,185,129,0.08);
-  --surface: rgba(136, 134, 134, 0.767);
+  --surface: rgba(92, 91, 91, 0.767);
   --surface-hover: rgba(17,24,39,0.05);
   --border: #f3f0f0;
   --text: #dfdddd;
@@ -93,6 +96,9 @@
   --green-glow: rgba(0,230,118,0.22);
   --green-pop: #00d652;
   --green-pop-glow: rgba(26,255,140,0.18);
+  --chart-good: #16a34a;
+  --chart-good-glow: rgba(22,163,74,0.18);
+  --chart-water: #0e93a8;
   --water: #20c4dd;
   --water-glow: rgba(34,211,238,0.16);
   --orange: #ea580c;
@@ -444,7 +450,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
   width:100%; border-radius:5px 5px 1px 1px; min-height:4px;
   background:linear-gradient(180deg, color-mix(in srgb, var(--bar-c, var(--border)) 100%, white 20%), var(--bar-c, var(--border)));
 }
-.trend-day.pop { box-shadow:0 0 8px var(--green-pop-glow); }
+.trend-day.pop { box-shadow:0 0 8px var(--chart-good-glow); }
 .trend-daymarks { display:flex; gap:4px; margin-top:4px; }
 .trend-daymarks .trend-tick { flex:0 0 10px; text-align:center; font-size:8px; color:var(--text-dim); white-space:nowrap; }
 .trend-daymarks.trend-fit .trend-tick { flex:1 1 0; }
@@ -2413,7 +2419,7 @@ function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
     const colClass = `trend-col${isWeekStart(ds) ? ' week-start' : ''}`;
     if (v === null || v === undefined) return `<div class="${colClass}"><div class="trend-day" style="height:4px;background:var(--border);"></div></div>`;
     raws.push(v.raw);
-    const popClass = v.color === 'var(--green-pop)' ? ' pop' : '';
+    const popClass = v.color === 'var(--chart-good)' ? ' pop' : '';
     return `<div class="${colClass}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${ds}: ${v.raw}"></div></div>`;
   }).join('');
   // Week-start dates always get a date label; in fit mode (few enough bars to
@@ -2433,10 +2439,10 @@ function renderAllTrendPanels() {
   const goal = getWaterGoal();
   const fit = insightsRangeMode === '7'; // few enough bars to stretch across the panel instead of scrolling
   let html = '';
-  html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--green-pop)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
-  html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--green-pop)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
-  html += renderTrendPanel('Stress', dates, e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--green-pop)':v<=6?'var(--orange)':'var(--red)'}; }, 10, null, fit);
-  html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--green-pop)':e.water.total>=goal*0.45?'var(--water)':'var(--red)'}, goal, 'oz', fit);
+  html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--chart-good)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
+  html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--chart-good)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
+  html += renderTrendPanel('Stress', dates, e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)'}; }, 10, null, fit);
+  html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--chart-good)':e.water.total>=goal*0.45?'var(--chart-water)':'var(--red)'}, goal, 'oz', fit);
   return html;
 }
 
