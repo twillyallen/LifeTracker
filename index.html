@@ -210,6 +210,21 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed rgba(255,255,255,0.6); box-shadow:none; }
 .slider-value.suggested { opacity:0.65; font-style:italic; }
 
+/* ===== [STREAK / WEEK CARD] ================================== */
+.streak-badge { white-space:nowrap; }
+.week-dot-row { display:flex; justify-content:space-between; gap:6px; margin-bottom:12px; }
+.week-dot-col { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; }
+.week-dot {
+  position:relative; width:100%; height:40px; border-radius:8px; overflow:hidden;
+  background:var(--surface-hover); border:1px solid var(--border); display:flex; align-items:flex-end;
+}
+.week-dot.is-today { border-color:var(--accent); box-shadow:0 0 0 1px rgba(76,140,245,0.35); }
+.week-dot.future { opacity:0.4; }
+.week-dot-fill { width:100%; background:linear-gradient(180deg, var(--green-pop), var(--accent)); transition:height 0.4s; }
+.week-dot-label { font-size:10px; font-weight:600; color:var(--text-dim); }
+.week-summary { font-size:13px; font-weight:600; margin-bottom:2px; }
+.streak-caption { font-size:12px; color:var(--text-dim); }
+
 /* ===== [WATER] =============================================== */
 .water-visual {
   position:relative; height:110px; border-radius:16px; overflow:hidden;
@@ -1017,6 +1032,73 @@ function renderField(field, e) {
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function escapeAttr(s) { return String(s).replace(/"/g,'&quot;'); }
 
+// ============ [STREAK & WEEKLY REPORT CARD] ============
+// Consecutive-day streak, counted back from today (or from yesterday if today hasn't been
+// logged yet — the day "in progress" is never counted as broken just because it isn't done).
+function computeStreak() {
+  const today = getToday();
+  const todayLogged = hasAnyData(loadEntry(today));
+  let count = 0;
+  let ds = todayLogged ? today : addDays(today, -1);
+  while (true) {
+    const e = loadEntry(ds);
+    if (!e || !hasAnyData(e)) break;
+    count++;
+    ds = addDays(ds, -1);
+  }
+  return { count, todayLogged };
+}
+// Goal Gradient: a brand-new user (or one whose streak just broke) never sees "0" — today
+// is always framed as the day currently in progress ("Day 1"), not an empty streak. This is
+// still honest: the number reflects a real day (today), never a fabricated past one.
+function renderStreakReportCard() {
+  const { count, todayLogged } = computeStreak();
+  const dayNum = todayLogged ? count : count + 1;
+  const caption = todayLogged
+    ? (dayNum === 1 ? 'First day logged — nice start.' : `${dayNum}-day streak going.`)
+    : (count === 0 ? 'Log today to start your streak.' : 'Log today to keep it going.');
+
+  const today = getToday();
+  const dates = getWeekDates(today);
+  const dayDots = dates.map(ds => {
+    const e = loadEntry(ds);
+    const hasData = !!(e && hasAnyData(e));
+    const pct = hasData ? completionPct(e) : 0;
+    // Visual floor only (never the displayed number): a single logged field shouldn't
+    // *look* like an empty/zero day just because the numeric % is small.
+    const visualPct = hasData ? Math.max(pct, 16) : 0;
+    const isFuture = ds > today;
+    const isToday = ds === today;
+    const dayLetter = DAY_NAMES[parseDate(ds).getDay()][0];
+    return `
+      <div class="week-dot-col">
+        <div class="week-dot${isFuture ? ' future' : ''}${isToday ? ' is-today' : ''}" title="${hasData ? pct + '% logged' : 'No log'}">
+          <div class="week-dot-fill" style="height:${visualPct}%"></div>
+        </div>
+        <span class="week-dot-label">${dayLetter}</span>
+      </div>`;
+  }).join('');
+
+  const loggedDays = dates.filter(ds => hasAnyData(loadEntry(ds)));
+  const avgPct = loggedDays.length
+    ? Math.round(loggedDays.reduce((sum, ds) => sum + completionPct(loadEntry(ds)), 0) / loggedDays.length)
+    : 0;
+  const weekSummary = loggedDays.length ? `${avgPct}% average completion this week` : `Log today to start this week's card`;
+
+  return `
+    <div class="section streak-card">
+      <div class="section-header">
+        <span class="section-title">This Week</span>
+        <span class="section-badge streak-badge">${todayLogged ? '\u{1F525} ' : ''}Day ${dayNum}</span>
+      </div>
+      <div class="section-body">
+        <div class="week-dot-row">${dayDots}</div>
+        <div class="week-summary">${weekSummary}</div>
+        <div class="streak-caption">${caption}</div>
+      </div>
+    </div>`;
+}
+
 // ============ [DAILY VIEW] ============
 // Shared render used by both the Today tab and the History edit view.
 let activeContainerId = 'todayContent';
@@ -1124,6 +1206,7 @@ function renderDailyView() {
   const e = activeEntry;
   const container = document.getElementById(activeContainerId);
   let html = '';
+  if (activeContainerId === 'todayContent' && activeDate === getToday()) html += renderStreakReportCard();
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
   container.innerHTML = html;
