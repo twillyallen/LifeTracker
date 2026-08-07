@@ -2538,10 +2538,11 @@ const OB_GOAL_DEFS = {
   skin:      { label: 'My Skin',      substeps: ['wash', 'amMoisturizer', 'pmActive', 'sunscreen'] },
   sleep:     { label: 'My Sleep',     substeps: ['sleepProducts', 'sleepAid'] },
   hydration: { label: 'My Hydration', substeps: ['hydrationGoal'] },
+  diet:      { label: 'My Diet',      substeps: ['dietAck'] },
   habits:    { label: 'My Habits',    substeps: ['habitsAdded'] },
   stress:    { label: 'My Stress',    substeps: ['stressAck'] },
 };
-const OB_GOAL_ORDER = ['skin', 'sleep', 'hydration', 'habits', 'stress'];
+const OB_GOAL_ORDER = ['skin', 'sleep', 'hydration', 'diet', 'habits', 'stress'];
 const OB_BASE_DONE_POINTS = 4;
 
 const OB_GOAL_BODY_BUILDERS = {
@@ -2559,6 +2560,8 @@ const OB_GOAL_BODY_BUILDERS = {
       <input type="number" min="1" class="ob-hydration-input" id="obHydrationInput" value="${getWaterGoal()}">
       <span class="ob-hydration-unit">oz / day</span>
     </div>`,
+  diet: () => `
+    <div class="ob-slide-sub">We'll track your Fruit, Vegetable, Dairy, and Alcohol intake, plus Junk Food, right alongside everything else, and flag what tends to move your other metrics.</div>`,
   habits: () => `
     <div class="ob-slide-sub"><em>Ex.: Workout, Meditation, Vitamins</em></div>
     ${renderCustomHabitsEditor()}`,
@@ -2904,6 +2907,7 @@ function renderOnboarding() {
             <button type="button" class="ob-goal-chip selected" data-goal="skin" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Skin</button>
             <button type="button" class="ob-goal-chip selected" data-goal="sleep" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Sleep</button>
             <button type="button" class="ob-goal-chip selected" data-goal="hydration" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Hydration</button>
+            <button type="button" class="ob-goal-chip selected" data-goal="diet" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Diet</button>
             <button type="button" class="ob-goal-chip selected" data-goal="habits" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Habits</button>
             <button type="button" class="ob-goal-chip selected" data-goal="stress" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Stress</button>
           </div>
