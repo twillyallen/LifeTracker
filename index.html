@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clarity">
-<link rel="apple-touch-icon" href="clarity_logo.png">
-<link rel="icon" href="clarity_logo.png">
+<link rel="apple-touch-icon" href="clarity_logo_180.png">
+<link rel="icon" href="clarity_logo_32.png" sizes="32x32" type="image/png">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -107,11 +107,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 
 /* ===== [HEADER / TABS] ====================================== */
 .header { text-align:center; padding:26px 0 18px; }
-.header h1 {
-  font-family:var(--serif); font-style:italic; font-size:30px; font-weight:600; letter-spacing:2.5px;
-  background:linear-gradient(135deg,var(--accent-2),var(--accent),var(--green));
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-}
+.header-logo { display:block; height:46px; width:auto; margin:0 auto; }
 .header .sub {
   font-size:10px; color:var(--text-dim); margin-top:6px; font-weight:600;
   text-transform:uppercase; letter-spacing:3px;
@@ -346,6 +342,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
   font-size:13px; font-weight:600; padding:12px; border-radius:12px; cursor:pointer; text-align:center; width:100%;
 }
 .settings-danger-btn:active { transform:scale(0.98); }
+.reset-day-btn { margin-top:20px; }
 .settings-subsection { padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--border); }
 .settings-subsection:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
 .settings-subsection-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
@@ -361,6 +358,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .product-cap-hint { font-size:12px; color:var(--text-dim); font-weight:600; }
 .habit-add-block { margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); }
 .habit-add-label { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; }
+.habit-type-label { font-size:12px; color:var(--text-dim); font-weight:500; margin:10px 0 8px; }
 .habit-product-subeditor { margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,0.02); }
 .habit-product-subeditor-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
 .habit-product-subeditor-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
@@ -440,12 +438,161 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .dropdown-section > summary::-webkit-details-marker { display:none; }
 .dropdown-section > summary::after { content:'\25BE'; margin-left:6px; color:var(--text-dim); display:inline-block; transition:transform 0.2s; }
 .dropdown-section[open] > summary::after { transform:rotate(180deg); }
+
+/* ===== [ONBOARDING] ========================================= */
+.onboarding-overlay { position:fixed; inset:0; z-index:300; background:var(--bg); overflow:hidden; }
+.ob-glow {
+  position:absolute; z-index:0; pointer-events:none; left:50%; bottom:-30%;
+  width:150vw; height:65vh; transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(76,140,245,0.30), rgba(0,230,118,0.16) 45%, transparent 72%);
+  filter:blur(60px); animation:ob-glow-pulse 7s ease-in-out infinite;
+}
+@keyframes ob-glow-pulse { 0%,100%{opacity:0.7;transform:translateX(-50%) scale(1);} 50%{opacity:1;transform:translateX(-50%) scale(1.06);} }
+@media (prefers-reduced-motion: reduce) { .ob-glow { animation:none; } }
+
+.ob-slides { position:absolute; inset:0; overflow-y:auto; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; z-index:1; }
+.ob-slide {
+  height:100dvh; min-height:100dvh; scroll-snap-align:start; scroll-snap-stop:always;
+  display:flex; align-items:center; justify-content:center; box-sizing:border-box; overflow-y:auto;
+  padding:max(env(safe-area-inset-top),24px) 24px max(env(safe-area-inset-bottom),24px);
+}
+.ob-slide-inner {
+  width:100%; max-width:420px; text-align:center; margin:auto;
+  opacity:0; transform:translateY(18px); transition:opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.ob-slide.in-view .ob-slide-inner { opacity:1; transform:translateY(0); }
+
+.ob-welcome-text {
+  font-family:var(--serif); font-style:italic; font-weight:600; font-size:40px; letter-spacing:1px;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent),var(--green));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.ob-swipe-hint { margin-top:34px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); animation:ob-bounce 1.8s ease-in-out infinite; }
+@keyframes ob-bounce { 0%,100%{transform:translateY(0);opacity:0.6;} 50%{transform:translateY(6px);opacity:1;} }
+
+.ob-question { font-family:var(--serif); font-style:italic; font-weight:600; font-size:24px; margin-bottom:22px; line-height:1.4; }
+.ob-input {
+  width:100%; background:transparent; border:none; border-bottom:2px solid var(--border); color:var(--text);
+  font-family:var(--serif); font-size:26px; text-align:center; padding:8px 4px 12px; outline:none;
+}
+.ob-input:focus { border-bottom-color:var(--accent); }
+.ob-btn {
+  margin-top:26px; background:var(--accent-glow); border:1px solid var(--accent); color:var(--accent);
+  font-size:14px; font-weight:700; letter-spacing:0.4px; padding:13px 30px; border-radius:14px; cursor:pointer;
+  transition:all 0.2s var(--ease);
+}
+.ob-btn:active { transform:scale(0.96); }
+.ob-btn:disabled { opacity:0.35; cursor:default; }
+
+.ob-slide-sub { font-size:12px; color:var(--text-dim); margin-bottom:18px; }
+
+.ob-goal-grid { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+.ob-goal-chip {
+  border:1px solid var(--border); background:var(--surface-hover); color:var(--text); font-size:15px; font-weight:600;
+  padding:16px; border-radius:16px; cursor:pointer; transition:all 0.2s var(--ease); text-align:left;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.ob-goal-chip::after { content:''; width:18px; height:18px; border-radius:50%; border:2px solid var(--border); flex:none; box-sizing:border-box; }
+.ob-goal-chip.selected { background:var(--accent-glow); border-color:var(--accent); color:var(--accent); }
+.ob-goal-chip.selected::after { background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 3px var(--surface); }
+
+.ob-progress-wrap {
+  position:fixed; top:0; left:0; right:0; z-index:305;
+  display:flex; align-items:center; gap:10px;
+  padding:max(env(safe-area-inset-top),16px) 24px 12px;
+  background:linear-gradient(180deg, var(--bg) 55%, transparent);
+  opacity:0; transform:translateY(-6px); pointer-events:none;
+  transition:opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.ob-progress-wrap.show { opacity:1; transform:translateY(0); }
+.ob-progress-bar { flex:1; height:8px; border-radius:4px; background:var(--surface-hover); overflow:hidden; }
+.ob-progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--green-pop)); transition:width 0.4s var(--ease); }
+.ob-progress-pct { font-size:13px; font-weight:700; color:var(--green); min-width:38px; text-align:right; }
+.ob-progress-pct.flash { animation:ob-progress-flash 0.6s ease-out; }
+@keyframes ob-progress-flash { 0%{text-shadow:0 0 12px var(--green-pop-glow);transform:scale(1.25);} 100%{text-shadow:none;transform:scale(1);} }
+
+.ob-slide[data-goal] { padding-top:calc(max(env(safe-area-inset-top),24px) + 56px); }
+.ob-slide-title { font-family:var(--serif); font-style:italic; font-weight:600; font-size:22px; margin-bottom:14px; }
+.ob-setup-body { text-align:left; }
+
+#ob-goal-hydration-body .ob-slide-sub { text-align:center; }
+.ob-hydration-input-row { display:flex; align-items:baseline; justify-content:center; gap:8px; margin:14px 0 6px; }
+.ob-hydration-input { width:100px; background:var(--surface-hover); border:1px solid var(--border); color:var(--text); font-size:28px; font-weight:700; text-align:center; padding:10px; border-radius:14px; font-variant-numeric:tabular-nums; }
+.ob-hydration-unit { font-size:14px; color:var(--text-dim); font-weight:600; }
+
+.ob-complete-hundred {
+  position:fixed; inset:0; z-index:310; display:flex; align-items:center; justify-content:center; background:var(--bg);
+}
+.ob-meter { position:relative; width:180px; height:180px; opacity:0; transform:scale(0.85); transition:opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+.ob-complete-hundred.show .ob-meter { opacity:1; transform:scale(1); }
+.ob-meter-svg { width:100%; height:100%; transform:rotate(-90deg); }
+.ob-meter-track { fill:none; stroke:var(--surface-hover); stroke-width:8; }
+.ob-meter-fill {
+  fill:none; stroke:var(--green-pop); stroke-width:8; stroke-linecap:round;
+  filter:drop-shadow(0 0 10px var(--green-pop-glow));
+}
+.ob-meter-label {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--serif); font-style:italic; font-weight:600; font-size:38px; color:var(--green);
+  font-variant-numeric:tabular-nums;
+}
+
+.ob-flame-wrap { opacity:0; transform:scale(0.7); transition:opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.ob-flame-wrap.show { opacity:1; transform:scale(1); }
+.ob-flame-css { position:relative; width:52px; height:64px; margin:0 auto 4px; }
+.ob-flame-glow {
+  position:absolute; inset:-14px -10px -6px; border-radius:50%;
+  background:radial-gradient(circle, rgba(251,146,60,0.5), transparent 70%); filter:blur(10px);
+  animation:flame-glow-pulse 1.6s ease-in-out infinite;
+}
+.ob-flame-svg {
+  position:relative; width:100%; height:100%; display:block; transform-origin:50% 100%;
+  filter:drop-shadow(0 2px 8px rgba(251,146,60,0.45));
+  animation:flame-flicker 1.3s ease-in-out infinite;
+}
+@keyframes flame-flicker {
+  0%,100% { transform:scaleY(1) scaleX(1) rotate(0deg); }
+  25% { transform:scaleY(1.05) scaleX(0.95) rotate(-2deg); }
+  50% { transform:scaleY(0.95) scaleX(1.04) rotate(1.5deg); }
+  75% { transform:scaleY(1.03) scaleX(0.97) rotate(-1deg); }
+}
+@keyframes flame-glow-pulse { 0%,100%{opacity:0.55;} 50%{opacity:1;} }
+@media (prefers-reduced-motion: reduce) {
+  .ob-flame-svg, .ob-flame-glow { animation:none; }
+}
+.ob-streak-num { font-family:var(--serif); font-style:italic; font-weight:600; font-size:44px; margin-top:6px; }
+.ob-streak-caption { font-size:12px; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:2px; margin-top:2px; }
+
+.ob-continue-hint { opacity:0; transition:opacity 0.6s var(--ease); cursor:pointer; margin-top:60px; }
+.ob-continue-hint.show { opacity:1; }
+.ob-continue-hint .ob-swipe-hint { margin-top:10px; }
+.ob-continue-hint-label { font-size:14px; font-weight:700; color:var(--text); letter-spacing:0.5px; }
+
+/* ===== [TUTORIAL] ============================================ */
+.tutorial-overlay { position:fixed; inset:0; z-index:200; }
+.tutorial-spotlight {
+  position:fixed; border-radius:14px; box-shadow:0 0 0 9999px rgba(6,7,9,0.82); pointer-events:none;
+  border:1.5px solid var(--accent); transition:all 0.35s var(--ease);
+}
+.tutorial-callout {
+  position:fixed; max-width:230px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+  padding:12px 14px; backdrop-filter:var(--glass-blur-sm); -webkit-backdrop-filter:var(--glass-blur-sm);
+  box-shadow:var(--glass-sheen), var(--glass-shadow); transition:all 0.35s var(--ease);
+}
+.tutorial-callout::before {
+  content:''; position:absolute; left:50%; margin-left:-7px; width:0; height:0;
+  border-left:7px solid transparent; border-right:7px solid transparent;
+}
+.tutorial-callout.below::before { top:-7px; border-bottom:7px solid var(--border); }
+.tutorial-callout.above::before { bottom:-7px; border-top:7px solid var(--border); }
+.tutorial-text { font-size:13px; font-weight:600; color:var(--text); line-height:1.4; }
+.tutorial-tap-hint { font-size:10px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin-top:8px; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>clarity</h1>
+  <img class="header-logo" src="clarity_header.png" alt="Clarity">
   <div class="sub">See what works</div>
 </div>
 
@@ -1096,11 +1243,17 @@ function renderStreakReportCard() {
       </div>`;
   }).join('');
 
-  const loggedDays = dates.filter(ds => hasAnyData(loadEntry(ds)));
-  const avgPct = loggedDays.length
-    ? Math.round(loggedDays.reduce((sum, ds) => sum + completionPct(loadEntry(ds)), 0) / loggedDays.length)
+  // Today is still in progress, so a partial day-so-far shouldn't drag down an average
+  // meant to reflect finished days — only count it once it's actually complete.
+  const completedDays = dates.filter(ds => {
+    const e = loadEntry(ds);
+    if (!hasAnyData(e)) return false;
+    return ds !== today || completionPct(e) === 100;
+  });
+  const avgPct = completedDays.length
+    ? Math.round(completedDays.reduce((sum, ds) => sum + completionPct(loadEntry(ds)), 0) / completedDays.length)
     : 0;
-  const weekSummary = loggedDays.length ? `${avgPct}% average completion this week` : `Log today to start this week's card`;
+  const weekSummary = completedDays.length ? `${avgPct}% average completion this week` : `Log today to start this week's card`;
 
   return `
     <div class="section streak-card">
@@ -1185,7 +1338,7 @@ function renderWaterWidget(e) {
           <div class="water-fill" style="height:${pct}%"></div>
           <div class="water-label"><div class="water-oz">${e.water.total}</div><div class="water-goal">of ${goal} oz</div></div>
         </div>
-        <div class="flask-row"><span class="flask-label">Flasks</span><div class="flask-pips">${pips}</div></div>
+        <div class="flask-row"><span class="flask-label"></span><div class="flask-pips">${pips}</div></div>
         <div class="water-buttons">
           <button class="water-btn" data-action="water-add" data-amount="10">+10</button>
           <button class="water-btn" data-action="water-add" data-amount="20">+20</button>
@@ -1260,12 +1413,23 @@ function renderDailyView() {
   }
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
+  if (activeContainerId === 'todayContent') {
+    html += `<button class="settings-danger-btn reset-day-btn" onclick="resetDay()">Reset Day</button>`;
+  }
   container.innerHTML = html;
 }
 
 function mutateAndSave(mutator) {
   mutator(activeEntry);
   saveEntry(activeEntry);
+  renderDailyView();
+  refreshHistoryListIfVisible();
+}
+
+function resetDay() {
+  if (!confirm('Reset today? This clears everything logged today.')) return;
+  localStorage.removeItem(entryKey(activeDate));
+  activeEntry = defaultEntry(activeDate);
   renderDailyView();
   refreshHistoryListIfVisible();
 }
@@ -1619,6 +1783,7 @@ function renderCustomHabitsEditor() {
     : `<div class="habit-add-label">Add New Habit</div>
       <div class="product-add-row" style="flex-direction:column;align-items:stretch;">
         <input type="text" class="product-add-input" data-role="habit-add-input" maxlength="40" placeholder="Habit name…">
+        <div class="habit-type-label">How would you like to track this?</div>
         <div class="toggle-row">
           <button type="button" class="toggle-btn neutral on" data-role="habit-type-btn" data-type="toggle" data-action="set-habit-type">Yes/No</button>
           <button type="button" class="toggle-btn neutral" data-role="habit-type-btn" data-type="scale" data-action="set-habit-type">1-10</button>
@@ -2343,6 +2508,443 @@ function buildDosDontsHtml() {
   `;
 }
 
+// ============ [ONBOARDING] ============
+// Shown once, for a genuinely fresh install only (no logged days yet, and the flow hasn't
+// already run to completion) — an existing user who happens to have deleted their name never
+// sees this again as long as they have at least one entry on disk.
+function shouldShowOnboarding() {
+  return listAllEntries().length === 0 && !localStorage.getItem('onboardingComplete');
+}
+
+// Each selected goal contributes its own setup slide + substeps (each substep is one
+// "section added/adjusted" moment that bumps the progress %). BASE_DONE_POINTS represents
+// the name + goal-picker steps, already behind the user by the time any setup slide renders —
+// weighted at 2 pts each (vs. 1 per substep) so that base chunk reads as a real ~30-40% head
+// start (Goal Gradient) rather than a token sliver, without hand-tuning per goal-combo.
+const OB_GOAL_DEFS = {
+  skin:      { label: 'My Skin',      substeps: ['wash', 'amMoisturizer', 'pmActive', 'sunscreen'] },
+  sleep:     { label: 'My Sleep',     substeps: ['sleepProducts', 'sleepAid'] },
+  hydration: { label: 'My Hydration', substeps: ['hydrationGoal'] },
+  habits:    { label: 'My Habits',    substeps: ['habitsAdded'] },
+  stress:    { label: 'My Stress',    substeps: ['stressAck'] },
+};
+const OB_GOAL_ORDER = ['skin', 'sleep', 'hydration', 'habits', 'stress'];
+const OB_BASE_DONE_POINTS = 4;
+
+const OB_GOAL_BODY_BUILDERS = {
+  skin: () => `
+    ${renderProductEditor('wash', 'Cleansers')}
+    ${renderProductEditor('amMoisturizer', 'Moisturizers')}
+    ${renderProductEditor('pmActive', 'Actives & Toners')}
+    ${renderProductEditor('sunscreen', 'Sunscreens')}`,
+  sleep: () => `
+    ${renderCappedListEditor({ title: 'Sleep Products (Nose Tape, Mouth Tape, Humidifier, etc.)', items: EXTERNAL_PRODUCTS, removeAction: 'remove-external-product', addAction: 'add-external-product', extraAttr: '' })}
+    ${renderProductEditor('sleepAid', 'Sleep Aids (ZzzQuil, Melatonin, CBD, etc.)')}`,
+  hydration: () => `
+    <div class="ob-slide-sub">How much water do you want to drink each day?</div>
+    <div class="ob-hydration-input-row">
+      <input type="number" min="1" class="ob-hydration-input" id="obHydrationInput" value="${getWaterGoal()}">
+      <span class="ob-hydration-unit">oz / day</span>
+    </div>`,
+  habits: () => `
+    <div class="ob-slide-sub"><em>Ex.: Workout, Meditation, Vitamins</em></div>
+    ${renderCustomHabitsEditor()}`,
+  stress: () => `
+    <div class="ob-slide-sub">We'll track your stress each day right alongside everything else, and flag what tends to drive it up or down.</div>`,
+};
+
+let obState = null; // { name, selectedGoals, goalOrder, totalSteps, completedSteps, doneSubsteps:Set, habitsAddedDuringOnboarding }
+let obIntersectionObserver = null;
+
+function obScrollTo(id) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ block: 'start' });
+}
+function obProgressPct() { return Math.round((obState.completedSteps / obState.totalSteps) * 100); }
+// Single instance, fixed to the top of the screen (see #obProgressWrap in renderOnboarding),
+// rather than one embedded per setup slide — so it stays put and visible no matter how far the
+// user scrolls within a tall slide or which slide they're on.
+function obShowProgressBar() { document.getElementById('obProgressWrap').classList.add('show'); }
+function obHideProgressBar() { document.getElementById('obProgressWrap').classList.remove('show'); }
+// Updates the fixed progress-bar instance in place rather than re-rendering it, so the flash
+// animation actually gets a frame to play instead of being wiped out by an innerHTML replace
+// in the same tick.
+function obUpdateProgressDisplays() {
+  const pct = obProgressPct();
+  document.querySelectorAll('.ob-progress-fill').forEach(el => { el.style.width = pct + '%'; });
+  document.querySelectorAll('.ob-progress-pct').forEach(el => {
+    el.textContent = pct + '%';
+    el.classList.remove('flash');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('flash');
+  });
+}
+function obMarkSubstep(goalKey, substepKey) {
+  const id = goalKey + ':' + substepKey;
+  if (obState.doneSubsteps.has(id)) return;
+  obState.doneSubsteps.add(id);
+  obState.completedSteps++;
+  obUpdateProgressDisplays();
+  if (obState.completedSteps >= obState.totalSteps) obOnFullyComplete();
+}
+// Product categories ship with example items pre-seeded out of the box (this app's existing
+// "smart defaults" pattern), so "has 1+ items" can't be the add-detection signal — every
+// category would already read as done before the user touched anything. Instead each handler
+// below only credits the ONE category actually just acted on, so a Cleansers add doesn't also
+// silently complete Moisturizers/Actives/Sunscreen on the same Skin slide.
+const OB_PRODUCT_CATEGORY_SUBSTEP = {
+  wash: ['skin', 'wash'], amMoisturizer: ['skin', 'amMoisturizer'], pmActive: ['skin', 'pmActive'],
+  sunscreen: ['skin', 'sunscreen'], sleepAid: ['sleep', 'sleepAid'],
+};
+function obRefreshGoalSlide(goalKey) {
+  const bodyEl = document.getElementById('ob-goal-' + goalKey + '-body');
+  if (bodyEl) bodyEl.innerHTML = OB_GOAL_BODY_BUILDERS[goalKey]();
+}
+// Catch-all for a setup slide: whatever wasn't already credited live (e.g. the user never
+// touched a category) is credited now, so 100% is always reachable. Called both by the
+// Continue button AND — since the whole flow is swipe-driven — whenever the user swipes past
+// the slide without tapping Continue at all (see obOnSlideLeave below). Idempotent, so it's
+// safe to run from both places.
+function obFinishGoal(goalKey) {
+  if (goalKey === 'hydration') {
+    const input = document.getElementById('obHydrationInput');
+    if (input) setWaterGoal(input.value);
+  }
+  OB_GOAL_DEFS[goalKey].substeps.forEach(s => obMarkSubstep(goalKey, s));
+}
+function obFinishGoalSlide(goalKey, nextId) {
+  obFinishGoal(goalKey);
+  obScrollTo(nextId);
+}
+function obGoalSlideHtml(goalKey, nextId) {
+  return `
+    <div class="ob-slide-inner">
+      <div class="ob-slide-title">${OB_GOAL_DEFS[goalKey].label.replace('My ', '')}</div>
+      <div class="ob-setup-body" id="ob-goal-${goalKey}-body">${OB_GOAL_BODY_BUILDERS[goalKey]()}</div>
+      <button type="button" class="ob-btn" onclick="obFinishGoalSlide('${goalKey}','${nextId}')">Continue</button>
+    </div>`;
+}
+function obSyncGoalsBtn() {
+  const any = document.querySelectorAll('.ob-goal-chip.selected').length > 0;
+  document.getElementById('obGoalsContinueBtn').disabled = !any;
+}
+// Idempotent — safe to call again from obOnSlideLeave even after the button already ran it.
+function obCommitName() {
+  const input = document.getElementById('obNameInput');
+  const name = (input.value || '').trim().slice(0, 30) || 'Friend';
+  obState.name = name;
+  localStorage.setItem('userName', name);
+  const q = document.getElementById('obGoalsQuestion');
+  if (q) q.textContent = `Okay, ${name}. What does Clarity mean to you?`;
+}
+function obConfirmName() {
+  obCommitName();
+  obScrollTo('ob-slide-goals');
+}
+// Builds the setup slides once (guarded by obState.selectedGoals) — safe to call again from
+// obOnSlideLeave after the button already ran it. Zero goals selected is a valid, permissive
+// path (the Continue button still requires 1+ to discourage skipping, but swiping past with
+// nothing picked shouldn't trap the user — it just heads straight to the completion slide).
+function obConfirmGoals() {
+  if (obState.selectedGoals) return;
+  const selected = Array.from(document.querySelectorAll('.ob-goal-chip.selected')).map(b => b.dataset.goal);
+  const order = OB_GOAL_ORDER.filter(k => selected.includes(k));
+  const totalSteps = OB_BASE_DONE_POINTS + order.reduce((sum, k) => sum + OB_GOAL_DEFS[k].substeps.length, 0);
+  obState = {
+    name: obState.name, selectedGoals: selected, goalOrder: order,
+    totalSteps, completedSteps: OB_BASE_DONE_POINTS, doneSubsteps: new Set(),
+  };
+  obShowProgressBar();
+  obUpdateProgressDisplays();
+  const container = document.getElementById('obDynamicSlides');
+  const goalSlidesHtml = order.map((k, i) => {
+    const nextId = i + 1 < order.length ? ('ob-goal-' + order[i + 1]) : 'ob-complete';
+    return `<div class="ob-slide" id="ob-goal-${k}" data-goal="${k}">${obGoalSlideHtml(k, nextId)}</div>`;
+  }).join('');
+  container.innerHTML = goalSlidesHtml + `
+    <div class="ob-slide" id="ob-complete">
+      <div class="ob-slide-inner">
+        <div class="ob-flame-wrap" id="obFlameWrap">
+          <div class="ob-flame-css">
+            <div class="ob-flame-glow"></div>
+            <svg class="ob-flame-svg" viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="obFlameGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#f87171"/>
+                  <stop offset="55%" stop-color="#fb923c"/>
+                  <stop offset="100%" stop-color="#ffe08a"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#obFlameGrad)" d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.545 3.75 3.75 0 0 1 3.255 3.717Z"/>
+            </svg>
+          </div>
+          <div class="ob-streak-num">1</div>
+          <div class="ob-streak-caption">Day Streak</div>
+        </div>
+        <div class="ob-continue-hint" id="obContinueHint" onclick="finishOnboarding()">
+          <div class="ob-continue-hint-label">Continue</div>
+          <div class="ob-swipe-hint">&#8595;</div>
+        </div>
+      </div>
+    </div>`;
+  container.querySelectorAll('.ob-slide').forEach(s => obIntersectionObserver.observe(s));
+  obScrollTo(order.length ? 'ob-goal-' + order[0] : 'ob-complete');
+  if (obState.completedSteps >= obState.totalSteps) obOnFullyComplete();
+}
+// The 100%-reached beat: cut to a full-bleed card (covering whatever setup slide is still
+// behind it) showing a ring meter that animates 0 -> 100 with the number counting up in sync,
+// hold, fade it out, then reveal the already-blank completion slide underneath and kick off
+// the flame/streak sequence.
+const OB_METER_RADIUS = 52;
+const OB_METER_CIRCUMFERENCE = 2 * Math.PI * OB_METER_RADIUS;
+function obOnFullyComplete() {
+  const overlay = document.getElementById('onboardingOverlay');
+  obHideProgressBar();
+  obScrollTo('ob-complete');
+  const card = document.createElement('div');
+  card.className = 'ob-complete-hundred';
+  card.innerHTML = `
+    <div class="ob-meter">
+      <svg viewBox="0 0 120 120" class="ob-meter-svg">
+        <circle class="ob-meter-track" cx="60" cy="60" r="${OB_METER_RADIUS}"></circle>
+        <circle class="ob-meter-fill" id="obMeterFill" cx="60" cy="60" r="${OB_METER_RADIUS}"
+          stroke-dasharray="${OB_METER_CIRCUMFERENCE}" stroke-dashoffset="${OB_METER_CIRCUMFERENCE}"></circle>
+      </svg>
+      <div class="ob-meter-label" id="obMeterLabel">0%</div>
+    </div>`;
+  overlay.appendChild(card);
+  requestAnimationFrame(() => card.classList.add('show'));
+
+  const fillCircle = document.getElementById('obMeterFill');
+  const label = document.getElementById('obMeterLabel');
+  const duration = 1100;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    fillCircle.style.strokeDashoffset = String(OB_METER_CIRCUMFERENCE * (1 - eased));
+    label.textContent = Math.round(eased * 100) + '%';
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  setTimeout(() => {
+    card.classList.remove('show');
+    setTimeout(() => { card.remove(); obRunFlameSequence(); }, 550);
+  }, duration + 650);
+}
+function obRunFlameSequence() {
+  const flame = document.getElementById('obFlameWrap');
+  const hint = document.getElementById('obContinueHint');
+  if (!flame || !hint) return;
+  setTimeout(() => flame.classList.add('show'), 450);
+  setTimeout(() => flame.classList.remove('show'), 450 + 2200);
+  setTimeout(() => hint.classList.add('show'), 450 + 2200 + 600);
+}
+function finishOnboarding() {
+  localStorage.setItem('onboardingComplete', '1');
+  const overlay = document.getElementById('onboardingOverlay');
+  if (overlay) overlay.remove();
+  startTutorial();
+}
+
+// Onboarding's setup slides reuse the exact same product/habit editors (and data-action
+// names) as Settings — this delegated handler mirrors setupSettingsDelegatedHandlers, but
+// also refreshes the specific slide's body and re-checks substep credit after each mutation.
+function setupObDelegatedHandlers() {
+  const el = document.getElementById('obSlidesContainer');
+  el.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-action]');
+    if (!t) return;
+    const action = t.dataset.action;
+    const slideEl = t.closest('.ob-slide[data-goal]');
+    const goalKey = slideEl ? slideEl.dataset.goal : null;
+    if (action === 'remove-product') removeProduct(t.dataset.category, t.dataset.name);
+    else if (action === 'remove-external-product') removeExternalProduct(t.dataset.name);
+    else if (action === 'remove-custom-habit') removeCustomHabit(t.dataset.id);
+    else if (action === 'remove-habit-product') removeHabitProduct(t.dataset.habitId, t.dataset.name);
+    else if (action === 'add-product') {
+      const input = t.parentElement.querySelector('[data-role="product-add-input"]');
+      if (!input) return;
+      const category = t.dataset.category;
+      const before = PRODUCTS[category].length;
+      addProduct(category, input.value);
+      const substep = OB_PRODUCT_CATEGORY_SUBSTEP[category];
+      if (substep && PRODUCTS[category].length > before) obMarkSubstep(substep[0], substep[1]);
+    } else if (action === 'add-external-product') {
+      const input = t.parentElement.querySelector('[data-role="product-add-input"]');
+      if (!input) return;
+      const before = EXTERNAL_PRODUCTS.length;
+      addExternalProduct(input.value);
+      if (EXTERNAL_PRODUCTS.length > before) obMarkSubstep('sleep', 'sleepProducts');
+    } else if (action === 'add-habit-product') {
+      const input = t.parentElement.querySelector('[data-role="habit-product-add-input"]');
+      if (!input) return;
+      addHabitProduct(t.dataset.habitId, input.value);
+    } else if (action === 'set-habit-type') {
+      t.parentElement.querySelectorAll('[data-role="habit-type-btn"]').forEach(b => b.classList.toggle('on', b === t));
+      return; // purely visual — no data change, no slide refresh needed
+    } else if (action === 'add-custom-habit') {
+      const wrap = t.parentElement;
+      const input = wrap.querySelector('[data-role="habit-add-input"]');
+      const typeBtn = wrap.querySelector('[data-role="habit-type-btn"].on');
+      if (!input) return;
+      const before = CUSTOM_HABITS.length;
+      addCustomHabit(input.value, typeBtn ? typeBtn.dataset.type : 'toggle');
+      if (CUSTOM_HABITS.length > before) obMarkSubstep('habits', 'habitsAdded');
+    } else return;
+    if (goalKey) obRefreshGoalSlide(goalKey);
+  });
+  el.addEventListener('keydown', ev => {
+    const productInput = ev.target.closest('[data-role="product-add-input"]');
+    const habitInput = ev.target.closest('[data-role="habit-add-input"]');
+    const habitProductInput = ev.target.closest('[data-role="habit-product-add-input"]');
+    if ((!productInput && !habitInput && !habitProductInput) || ev.key !== 'Enter') return;
+    ev.preventDefault();
+    if (productInput) {
+      const btn = productInput.parentElement.querySelector('[data-action="add-product"], [data-action="add-external-product"]');
+      if (btn) btn.click();
+    } else if (habitProductInput) {
+      const btn = habitProductInput.parentElement.querySelector('[data-action="add-habit-product"]');
+      if (btn) btn.click();
+    } else {
+      const btn = habitInput.parentElement.querySelector('[data-action="add-custom-habit"]');
+      if (btn) btn.click();
+    }
+  });
+}
+
+// The whole flow is swipe-driven, so a slide can't rely on its Continue button ever being
+// tapped — a user can freely swipe past Name/Goals/any setup slide instead. Without this, an
+// un-tapped Goals slide leaves obDynamicSlides empty (nothing to swipe into — blank screen),
+// and un-tapped setup slides never reach 100% (the completion slide sits blank forever with no
+// way to finish). Firing the same finish logic on "swiped away from" as on "Continue clicked"
+// closes both dead ends; every handler here is idempotent so double-firing (button then leave,
+// or leave then re-entering/leaving again) is harmless.
+function obOnSlideLeave(slideEl) {
+  if (!obState) return;
+  if (slideEl.id === 'ob-slide-name') obCommitName();
+  else if (slideEl.dataset.goal) obFinishGoal(slideEl.dataset.goal);
+}
+// Swiping past an unconfirmed Goals slide can't rely on a "leave" signal — nothing exists yet
+// beyond it, so the container has no room to scroll into and the browser just clamps at the
+// bottom (no leave event ever fires). #ob-slide-transition is a real, always-present slide
+// sitting right after Goals specifically to break that deadlock: entering it is a normal
+// forward scroll (no chicken-and-egg, since it already exists at page load), and that's what
+// triggers building the real setup slides — which obConfirmGoals then scrolls straight into.
+function obOnSlideEnter(slideEl) {
+  if (!obState) return;
+  if (slideEl.id === 'ob-slide-transition' && !obState.selectedGoals) obConfirmGoals();
+}
+
+function renderOnboarding() {
+  const overlay = document.createElement('div');
+  overlay.className = 'onboarding-overlay';
+  overlay.id = 'onboardingOverlay';
+  overlay.innerHTML = `
+    <div class="ob-glow"></div>
+    <div class="ob-progress-wrap" id="obProgressWrap">
+      <div class="ob-progress-bar"><div class="ob-progress-fill" style="width:0%"></div></div>
+      <div class="ob-progress-pct">0%</div>
+    </div>
+    <div class="ob-slides" id="obSlidesContainer">
+      <div class="ob-slide" id="ob-slide-welcome" onclick="obScrollTo('ob-slide-name')">
+        <div class="ob-slide-inner">
+          <div class="ob-welcome-text">Welcome</div>
+          <div class="ob-swipe-hint">Swipe up</div>
+        </div>
+      </div>
+      <div class="ob-slide" id="ob-slide-name">
+        <div class="ob-slide-inner">
+          <div class="ob-question">What should we call you?</div>
+          <input type="text" class="ob-input" id="obNameInput" maxlength="30" placeholder="Your name" autocomplete="off">
+          <div><button type="button" class="ob-btn" onclick="obConfirmName()">Continue</button></div>
+        </div>
+      </div>
+      <div class="ob-slide" id="ob-slide-goals">
+        <div class="ob-slide-inner">
+          <div class="ob-question" id="obGoalsQuestion">What does Clarity mean to you?</div>
+          <div class="ob-slide-sub">Pick everything you want to track — you can always change this later in Settings.</div>
+          <div class="ob-goal-grid">
+            <button type="button" class="ob-goal-chip selected" data-goal="skin" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Skin</button>
+            <button type="button" class="ob-goal-chip selected" data-goal="sleep" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Sleep</button>
+            <button type="button" class="ob-goal-chip selected" data-goal="hydration" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Hydration</button>
+            <button type="button" class="ob-goal-chip selected" data-goal="habits" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Habits</button>
+            <button type="button" class="ob-goal-chip selected" data-goal="stress" onclick="this.classList.toggle('selected'); obSyncGoalsBtn();">My Stress</button>
+          </div>
+          <button type="button" class="ob-btn" id="obGoalsContinueBtn" onclick="obConfirmGoals()">Continue</button>
+        </div>
+      </div>
+      <div class="ob-slide" id="ob-slide-transition"><div class="ob-slide-inner"></div></div>
+      <div id="obDynamicSlides"></div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  obIntersectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      const wasIn = en.target.classList.contains('in-view');
+      en.target.classList.toggle('in-view', en.isIntersecting);
+      if (wasIn && !en.isIntersecting) obOnSlideLeave(en.target);
+      if (!wasIn && en.isIntersecting) obOnSlideEnter(en.target);
+    });
+  }, { root: document.getElementById('obSlidesContainer'), threshold: 0.6 });
+  overlay.querySelectorAll('.ob-slide').forEach(s => obIntersectionObserver.observe(s));
+
+  obState = { name: '' };
+  setupObDelegatedHandlers();
+  document.getElementById('obNameInput').addEventListener('keydown', ev => { if (ev.key === 'Enter') obConfirmName(); });
+}
+
+// ============ [TUTORIAL] ============
+// Spotlight walkthrough shown once, right after onboarding closes. No push/notification
+// infrastructure exists in this app, so this in-app sequence is the one-time "here's where
+// things are" moment new users get.
+function startTutorial() {
+  switchTab('today');
+  const steps = [
+    { get: () => document.querySelector('.settings-gear-btn'), text: 'Control your goals, set up your products.' },
+    { get: () => document.getElementById('tabBtn-today'), text: 'Log your daily habits.' },
+    { get: () => document.getElementById('tabBtn-insights'), text: 'Gain Clarity.' },
+  ];
+  let idx = 0;
+  const overlay = document.createElement('div');
+  overlay.className = 'tutorial-overlay';
+  overlay.id = 'tutorialOverlay';
+  overlay.innerHTML = `
+    <div class="tutorial-spotlight" id="tutorialSpotlight"></div>
+    <div class="tutorial-callout" id="tutorialCallout">
+      <div class="tutorial-text" id="tutorialText"></div>
+      <div class="tutorial-tap-hint">Tap to continue</div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  function showStep(i) {
+    const target = steps[i].get();
+    if (!target) { advance(); return; }
+    const rect = target.getBoundingClientRect();
+    const spot = document.getElementById('tutorialSpotlight');
+    spot.style.top = (rect.top - 8) + 'px';
+    spot.style.left = (rect.left - 8) + 'px';
+    spot.style.width = (rect.width + 16) + 'px';
+    spot.style.height = (rect.height + 16) + 'px';
+    document.getElementById('tutorialText').textContent = steps[i].text;
+    const callout = document.getElementById('tutorialCallout');
+    const below = rect.top < window.innerHeight / 2;
+    callout.classList.toggle('below', below);
+    callout.classList.toggle('above', !below);
+    callout.style.left = Math.max(16, Math.min(window.innerWidth - 246, rect.left + rect.width / 2 - 115)) + 'px';
+    if (below) { callout.style.top = (rect.bottom + 18) + 'px'; callout.style.bottom = ''; }
+    else { callout.style.bottom = (window.innerHeight - rect.top + 18) + 'px'; callout.style.top = ''; }
+  }
+  function advance() {
+    idx++;
+    if (idx >= steps.length) { overlay.remove(); return; }
+    showStep(idx);
+  }
+  overlay.addEventListener('click', advance);
+  showStep(0);
+}
+
 // ============ [INIT] ============
 setupDelegatedHandlers('todayContent');
 setupDelegatedHandlers('historyDetailContent');
@@ -2350,6 +2952,7 @@ setupSettingsDelegatedHandlers();
 initSliderDrag('todayContent');
 initSliderDrag('historyDetailContent');
 openDailyView('todayContent', getToday());
+if (shouldShowOnboarding()) renderOnboarding();
 </script>
 </body>
 </html>
