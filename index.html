@@ -569,7 +569,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .ob-continue-hint-label { font-size:14px; font-weight:700; color:var(--text); letter-spacing:0.5px; }
 
 /* ===== [TUTORIAL] ============================================ */
-.tutorial-overlay { position:fixed; inset:0; z-index:200; }
+.tutorial-overlay { position:fixed; inset:0; z-index:200; touch-action:none; overscroll-behavior:contain; }
 .tutorial-spotlight {
   position:fixed; border-radius:14px; box-shadow:0 0 0 9999px rgba(6,7,9,0.82); pointer-events:none;
   border:1.5px solid var(--accent); transition:all 0.35s var(--ease);
@@ -660,6 +660,13 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
    ============================================================ */
 
 // ============ [CONFIG] ============
+// A brand-new install (zero logged entries ever, checked via localStorage directly since
+// nothing else is loaded yet) starts with a completely blank slate below — no example
+// habits/products — so onboarding feels like the user building their own list rather than
+// editing ours. Installs that already have logged data but predate these localStorage keys
+// still fall back to the example seed, since their historical entries rely on the legacy
+// migrations (LEGACY_EXTERNAL_MIGRATION/LEGACY_HABIT_MIGRATION) mapping onto these same ids.
+const IS_FRESH_INSTALL = listLoggedDates().length === 0;
 const PRODUCTS = {
   wash: ["PanOxyl 10% BP","PanOxyl 4% BP","Neutrogena Gentle Foaming Wash","Harry's Exfoliating Scrub"],
   amMoisturizer: ["CeraVe Moisturizing Cream","Neutrogena Hydro Boost Water Gel"],
@@ -671,14 +678,18 @@ const MAX_PRODUCTS = 5;
 function loadProductCatalogOverrides() {
   try {
     const raw = localStorage.getItem('productCatalog');
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    Object.keys(PRODUCTS).forEach(cat => {
-      if (Array.isArray(saved[cat])) {
-        PRODUCTS[cat].length = 0;
-        PRODUCTS[cat].push(...saved[cat].slice(0, MAX_PRODUCTS));
-      }
-    });
+    if (raw) {
+      const saved = JSON.parse(raw);
+      Object.keys(PRODUCTS).forEach(cat => {
+        if (Array.isArray(saved[cat])) {
+          PRODUCTS[cat].length = 0;
+          PRODUCTS[cat].push(...saved[cat].slice(0, MAX_PRODUCTS));
+        }
+      });
+    } else if (IS_FRESH_INSTALL) {
+      Object.keys(PRODUCTS).forEach(cat => { PRODUCTS[cat].length = 0; });
+      saveProductCatalog();
+    }
   } catch {}
 }
 loadProductCatalogOverrides();
@@ -699,6 +710,7 @@ let EXTERNAL_PRODUCTS = ['Mouth Tape', 'Nose Strip'];
       const saved = JSON.parse(raw);
       if (Array.isArray(saved)) EXTERNAL_PRODUCTS = saved.slice(0, MAX_PRODUCTS);
     } else {
+      if (IS_FRESH_INSTALL) EXTERNAL_PRODUCTS = [];
       localStorage.setItem('externalProducts', JSON.stringify(EXTERNAL_PRODUCTS));
     }
   } catch {}
@@ -756,6 +768,7 @@ function sanitizeCustomHabit(h) {
         saveCustomHabits();
       }
     } else {
+      if (IS_FRESH_INSTALL) CUSTOM_HABITS = [];
       localStorage.setItem('customHabits', JSON.stringify(CUSTOM_HABITS));
     }
     localStorage.setItem('habitSeedVersion', String(HABIT_SEED_VERSION));
@@ -2916,6 +2929,21 @@ function startTutorial() {
       <div class="tutorial-text" id="tutorialText"></div>
       <div class="tutorial-tap-hint">Tap to continue</div>
     </div>`;
+  const scrollY = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${scrollY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.overflow = 'hidden';
+  function unlockScroll() {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.overflow = '';
+    window.scrollTo(0, scrollY);
+  }
+
   document.body.appendChild(overlay);
 
   function showStep(i) {
@@ -2938,10 +2966,11 @@ function startTutorial() {
   }
   function advance() {
     idx++;
-    if (idx >= steps.length) { overlay.remove(); return; }
+    if (idx >= steps.length) { unlockScroll(); overlay.remove(); return; }
     showStep(idx);
   }
   overlay.addEventListener('click', advance);
+  overlay.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false });
   showStep(0);
 }
 
