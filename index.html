@@ -2703,6 +2703,27 @@ function obConfirmGoals() {
   container.querySelectorAll('.ob-slide').forEach(s => obIntersectionObserver.observe(s));
   obScrollTo(order.length ? 'ob-goal-' + order[0] : 'ob-complete');
   if (obState.completedSteps >= obState.totalSteps) obOnFullyComplete();
+  obLockCompleteSlide();
+}
+// The completion slide is the last one in the scroll-snap container — there's nothing beyond
+// it to swipe into, so a further swipe/scroll just rubber-bands in place against the container
+// edge (reads as the screen glitching, not as "done"). Once the slide exists, block the gesture
+// from ever reaching the scroll container and treat any attempt to swipe/scroll on it the same
+// as tapping Continue.
+function obLockCompleteSlide() {
+  const slide = document.getElementById('ob-complete');
+  if (!slide) return;
+  slide.style.touchAction = 'none';
+  slide.style.overscrollBehavior = 'contain';
+  let touchStartY = null;
+  slide.addEventListener('touchstart', ev => { touchStartY = ev.touches[0].clientY; }, { passive: true });
+  slide.addEventListener('touchmove', ev => {
+    ev.preventDefault();
+    if (touchStartY === null || Math.abs(ev.touches[0].clientY - touchStartY) <= 8) return;
+    touchStartY = null;
+    finishOnboarding();
+  }, { passive: false });
+  slide.addEventListener('wheel', ev => { ev.preventDefault(); finishOnboarding(); }, { passive: false });
 }
 // The 100%-reached beat: cut to a full-bleed card (covering whatever setup slide is still
 // behind it) showing a ring meter that animates 0 -> 100 with the number counting up in sync,
@@ -2755,9 +2776,10 @@ function obRunFlameSequence() {
   setTimeout(() => hint.classList.add('show'), 450 + 2200 + 600);
 }
 function finishOnboarding() {
-  localStorage.setItem('onboardingComplete', '1');
   const overlay = document.getElementById('onboardingOverlay');
-  if (overlay) overlay.remove();
+  if (!overlay) return;
+  localStorage.setItem('onboardingComplete', '1');
+  overlay.remove();
   startTutorial();
 }
 
