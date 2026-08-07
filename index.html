@@ -210,6 +210,18 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed rgba(255,255,255,0.6); box-shadow:none; }
 .slider-value.suggested { opacity:0.65; font-style:italic; }
 
+/* ===== [STREAK-RISK BANNER] =================================== */
+.streak-risk-banner {
+  background:linear-gradient(135deg, rgba(251,146,60,0.1), var(--surface) 65%);
+  border:1px solid rgba(251,146,60,0.35); border-radius:var(--radius-lg); padding:14px 16px; margin-bottom:16px;
+}
+.streak-risk-text { font-size:13px; font-weight:600; color:var(--text); margin-bottom:10px; }
+.streak-risk-actions { display:flex; gap:8px; }
+.streak-risk-btn { flex:1; padding:10px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s var(--ease); }
+.streak-risk-btn:active { transform:scale(0.97); }
+.streak-risk-btn.primary { border:1px solid var(--orange); background:var(--orange-glow); color:var(--orange); }
+.streak-risk-btn.ghost { border:1px solid var(--border); background:transparent; color:var(--text-dim); }
+
 /* ===== [STREAK / WEEK CARD] ================================== */
 .streak-badge { white-space:nowrap; }
 .week-dot-row { display:flex; justify-content:space-between; gap:6px; margin-bottom:12px; }
@@ -1104,6 +1116,37 @@ function renderStreakReportCard() {
     </div>`;
 }
 
+// ============ [STREAK-RISK BANNER] ============
+// This app has no push/service-worker infrastructure, so an in-app banner is the honest
+// substitute for a "reminder notification." Only appears when a real streak genuinely is
+// at risk (today not yet logged, but a prior streak of 1+ days exists) — the loss it
+// describes ("resets tonight") is literal app behavior, not a fabricated deadline, and it's
+// gone for the day the moment the user dismisses it or actually logs something.
+function streakBannerDismissedToday() {
+  return sessionStorage.getItem('streakBannerDismissedDate') === getToday();
+}
+function dismissStreakBanner(thenScrollToForm) {
+  sessionStorage.setItem('streakBannerDismissedDate', getToday());
+  const el = document.getElementById('streakRiskBanner');
+  if (el) el.remove();
+  if (thenScrollToForm) {
+    const target = document.querySelector('.water-visual');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+function renderStreakRiskBanner() {
+  const { count, todayLogged } = computeStreak();
+  if (todayLogged || count < 1 || streakBannerDismissedToday()) return '';
+  return `
+    <div class="streak-risk-banner" id="streakRiskBanner">
+      <div class="streak-risk-text">Your ${count}-day streak resets tonight if today isn't logged.</div>
+      <div class="streak-risk-actions">
+        <button class="streak-risk-btn primary" onclick="dismissStreakBanner(true)">Log now</button>
+        <button class="streak-risk-btn ghost" onclick="dismissStreakBanner(false)">Skip today</button>
+      </div>
+    </div>`;
+}
+
 // ============ [DAILY VIEW] ============
 // Shared render used by both the Today tab and the History edit view.
 let activeContainerId = 'todayContent';
@@ -1211,7 +1254,10 @@ function renderDailyView() {
   const e = activeEntry;
   const container = document.getElementById(activeContainerId);
   let html = '';
-  if (activeContainerId === 'todayContent' && activeDate === getToday()) html += renderStreakReportCard();
+  if (activeContainerId === 'todayContent' && activeDate === getToday()) {
+    html += renderStreakRiskBanner();
+    html += renderStreakReportCard();
+  }
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
   container.innerHTML = html;
