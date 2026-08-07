@@ -206,6 +206,9 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .slider-value.bad  { background:var(--red-glow); color:var(--red); }
 .slider-theme-good .slider-fill { background:linear-gradient(90deg, rgba(248,113,113,0.25), rgba(0,230,118,0.5)); }
 .slider-theme-bad  .slider-fill { background:linear-gradient(90deg, rgba(0,230,118,0.25), rgba(248,113,113,0.5)); }
+.slider-track.unset .slider-fill { opacity:0.35; }
+.slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed rgba(255,255,255,0.6); box-shadow:none; }
+.slider-value.suggested { opacity:0.65; font-style:italic; }
 
 /* ===== [WATER] =============================================== */
 .water-visual {
@@ -631,6 +634,29 @@ const SLIDERS = {
 const WATER_GOAL_DEFAULT = 130;
 const FLASK_OZ = 40;
 
+// ============ [SMART DEFAULTS] ============
+// Sensible starting thumb positions for sliders that have never been touched, so a fresh
+// form doesn't read as a wall of blank/zero fields. These are VISUAL ONLY: rendered as a
+// dim "suggested" thumb and never written into the entry until the user actually drags or
+// taps, so completion%, hasAnyData, streaks, and the correlation engine never mistake an
+// untouched field for a real self-report (see suggestedSliderValue/renderSliderField).
+const GENERIC_SLIDER_DEFAULTS = {
+  skinRating: 5, sleepHours: 7, wakeEnergy: 5, fruitIntake: 5, veggieIntake: 5,
+  dairyIntake: 2, alcoholIntake: 0, fastFoodIntensity: 2, moodRating: 5,
+};
+function rollingAverage(key, days = 14, minSamples = 3) {
+  const dates = listLoggedDates().slice(-days);
+  const vals = dates.map(loadEntry).filter(Boolean).map(e => e[key]).filter(v => typeof v === 'number');
+  if (vals.length < minSamples) return null;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+function suggestedSliderValue(field, cfg) {
+  const avg = rollingAverage(field.key);
+  const raw = avg !== null ? avg : (GENERIC_SLIDER_DEFAULTS[field.key] ?? (cfg.min + cfg.max) / 2);
+  const stepped = Math.round(raw / cfg.step) * cfg.step;
+  return Math.max(cfg.min, Math.min(cfg.max, stepped));
+}
+
 // ============ [DATE HELPERS] ============
 function toLocalDateStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function getToday() { return toLocalDateStr(new Date()); }
@@ -882,16 +908,18 @@ function sliderDisplayText(cfg, val) {
 function renderSliderField(field, e) {
   const cfg = field.slider;
   const val = e[field.key];
-  const pct = val !== null ? ((val - cfg.min) / (cfg.max - cfg.min)) * 100 : 0;
-  const valClass = val !== null ? sliderColorClass(cfg, val) : '';
-  const displayVal = val !== null ? sliderDisplayText(cfg, val) : '—';
+  const isSet = val !== null;
+  const shownVal = isSet ? val : suggestedSliderValue(field, cfg);
+  const pct = ((shownVal - cfg.min) / (cfg.max - cfg.min)) * 100;
+  const valClass = isSet ? sliderColorClass(cfg, val) : '';
+  const displayVal = isSet ? sliderDisplayText(cfg, val) : '~' + sliderDisplayText(cfg, shownVal);
   return `
     <div class="field-group">
       <div class="field-label-row">
         <span class="field-label">${escapeHtml(cfg.label)}</span>
-        <span class="slider-value ${valClass}">${displayVal}</span>
+        <span class="slider-value ${valClass}${isSet ? '' : ' suggested'}">${displayVal}</span>
       </div>
-      <div class="slider-track slider-theme-${cfg.theme}" data-field="${field.key}" data-min="${cfg.min}" data-max="${cfg.max}" data-step="${cfg.step}">
+      <div class="slider-track slider-theme-${cfg.theme}${isSet ? '' : ' unset'}" data-field="${field.key}" data-min="${cfg.min}" data-max="${cfg.max}" data-step="${cfg.step}">
         <div class="slider-fill" style="width:${pct}%"></div>
         <div class="slider-thumb" style="left:${pct}%"></div>
         <div class="slider-notches">
