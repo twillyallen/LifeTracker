@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{if(localStorage.getItem('appTheme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,6 +42,7 @@
   --border: rgba(255,255,255,0.11);
   --text: #eef0f3;
   --text-dim: #a8adb5;
+  --header-sub: #a8adb5;
   --accent: #4c8cf5;
   --accent-2: #93c5fd;
   --accent-deep: #1d4ed8;
@@ -59,11 +61,49 @@
   --glass-blur-sm: blur(14px) saturate(150%);
   --glass-shadow: 0 1px 1px rgba(0,0,0,0.2), 0 8px 20px -6px rgba(0,0,0,0.45), 0 24px 48px -20px rgba(0,0,0,0.5);
   --glass-sheen: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.02);
+  --dash: rgba(255,255,255,0.6);
+  --bar-bg: rgba(11,12,14,0.82);
+  --overlay-bg: rgba(14,15,17,0.88);
   --serif: 'Playfair Display', Georgia, serif;
   --ease: cubic-bezier(0.16,1,0.3,1);
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
+}
+
+/* ===== [COLORS: LIGHT THEME] ================================
+   "Clarity" light — soft white surfaces, muted greys, deepened
+   accent hues so they still hold contrast against white. */
+:root[data-theme="light"] {
+  --bg: #c2bfbf;
+  --bg-solid: #e7e9ed;
+  --glow-blue: rgba(59,130,246,0.10);
+  --glow-green: rgba(16,185,129,0.08);
+  --surface: rgba(136, 134, 134, 0.767);
+  --surface-hover: rgba(17,24,39,0.05);
+  --border: #f3f0f0;
+  --text: #dfdddd;
+  --text-dim: #dfdddd;
+  --header-sub: #dfdddd;
+  --accent: #4782e4;
+  --accent-2: #89b7eb;
+  --accent-deep: #1d4ed8;
+  --accent-glow: rgba(76,140,245,0.20);
+  --green: #00d66e;
+  --green-glow: rgba(0,230,118,0.22);
+  --green-pop: #00d652;
+  --green-pop-glow: rgba(26,255,140,0.18);
+  --water: #20c4dd;
+  --water-glow: rgba(34,211,238,0.16);
+  --orange: #ea580c;
+  --orange-glow: rgba(234,88,12,0.12);
+  --red: #dc2626;
+  --red-glow: rgba(220,38,38,0.12);
+  --glass-shadow: 0 1px 1px rgba(17,24,39,0.03), 0 8px 20px -6px rgba(17,24,39,0.10), 0 24px 48px -20px rgba(17,24,39,0.14);
+  --glass-sheen: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.03);
+  --dash: rgba(17,24,39,0.35);
+  --bar-bg: rgba(148, 149, 150, 0.65);
+  --overlay-bg: rgba(231,233,237,0.96);
 }
 
 /* ===== [BASE] ============================================== */
@@ -75,6 +115,7 @@ html, body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 body {
   padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 96px);
@@ -108,8 +149,13 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 /* ===== [HEADER / TABS] ====================================== */
 .header { text-align:center; padding:26px 0 18px; }
 .header-logo { display:block; height:46px; width:auto; margin:0 auto; }
+/* white silhouette icon PNGs need inverting to read on a light bg */
+:root[data-theme="light"] .tab-icon-img,
+:root[data-theme="light"] .settings-gear-btn img {
+  filter: invert(1);
+}
 .header .sub {
-  font-size:10px; color:var(--text-dim); margin-top:6px; font-weight:600;
+  font-size:10px; color:var(--header-sub); margin-top:6px; font-weight:600;
   text-transform:uppercase; letter-spacing:3px;
 }
 .header .sub::before, .header .sub::after {
@@ -121,7 +167,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 
 .tab-bar {
   position:fixed; left:14px; right:14px; bottom:calc(env(safe-area-inset-bottom) + 12px); z-index:80;
-  display:flex; background:rgba(11,12,14,0.82); border:1px solid var(--border); border-radius:22px;
+  display:flex; background:var(--bar-bg); border:1px solid var(--border); border-radius:22px;
   backdrop-filter:blur(24px) saturate(140%); -webkit-backdrop-filter:blur(24px) saturate(140%);
   box-shadow:var(--glass-sheen), var(--glass-shadow);
   padding:7px 7px;
@@ -203,7 +249,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .slider-theme-good .slider-fill { background:linear-gradient(90deg, rgba(248,113,113,0.25), rgba(0,230,118,0.5)); }
 .slider-theme-bad  .slider-fill { background:linear-gradient(90deg, rgba(0,230,118,0.25), rgba(248,113,113,0.5)); }
 .slider-track.unset .slider-fill { opacity:0.35; }
-.slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed rgba(255,255,255,0.6); box-shadow:none; }
+.slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed var(--dash); box-shadow:none; }
 .slider-value.suggested { opacity:0.65; font-style:italic; }
 
 /* ===== [STREAK-RISK BANNER] =================================== */
@@ -278,7 +324,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .empty-orb-sm .empty-orb-core { inset:13px; }
 .empty-orb-ring { position:absolute; inset:0; border-radius:50%; border:1px solid var(--border); }
 .empty-orb-ring::before {
-  content:''; position:absolute; inset:-9px; border-radius:50%; border:1px dashed rgba(255,255,255,0.10);
+  content:''; position:absolute; inset:-9px; border-radius:50%; border:1px dashed var(--border);
   animation:orb-spin 90s linear infinite;
 }
 .empty-orb-ring::after {
@@ -322,7 +368,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 }
 .settings-gear-btn:active { transform:scale(0.94); background:var(--surface-hover); }
 .settings-overlay {
-  position:fixed; inset:0; z-index:90; background:rgba(14,15,17,0.88);
+  position:fixed; inset:0; z-index:90; background:var(--overlay-bg);
   backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur);
   padding: max(env(safe-area-inset-top),12px) 16px calc(env(safe-area-inset-bottom) + 24px);
   overflow-y:auto; display:none;
@@ -359,7 +405,7 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .habit-add-block { margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); }
 .habit-add-label { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; }
 .habit-type-label { font-size:12px; color:var(--text-dim); font-weight:500; margin:10px 0 8px; }
-.habit-product-subeditor { margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,0.02); }
+.habit-product-subeditor { margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
 .habit-product-subeditor-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
 .habit-product-subeditor-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
 .habit-product-subeditor-remove { background:none; border:none; color:var(--text-dim); font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; }
@@ -1865,16 +1911,40 @@ function setupSettingsDelegatedHandlers() {
 
 // Open/closed state for each Settings dropdown, tracked outside renderSettings() so it
 // survives the innerHTML rebuild that happens on every add/remove product action.
+let settingsAppearanceOpen = true;
 let settingsWaterOpen = false;
 let settingsSkincareOpen = false;
 let settingsLifestyleOpen = false;
 let settingsBedtimeOpen = false;
 let settingsDataOpen = false;
 
+let appTheme = localStorage.getItem('appTheme') === 'light' ? 'light' : 'dark';
+function setTheme(theme) {
+  appTheme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('appTheme', theme);
+  renderSettings();
+}
+
 function renderSettings() {
   const wrap = document.getElementById('settingsContent');
   wrap.innerHTML = `
     <div class="settings-title">Settings</div>
+    <details class="section dropdown-section"${settingsAppearanceOpen ? ' open' : ''} ontoggle="settingsAppearanceOpen = this.open">
+      <summary class="section-header"><span class="section-title">Appearance</span></summary>
+      <div class="section-body">
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Theme</div>
+            <div class="settings-row-hint">Light or dark appearance</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="toggle-btn neutral${appTheme==='dark'?' on':''}" onclick="setTheme('dark')">Dark</button>
+            <button type="button" class="toggle-btn neutral${appTheme==='light'?' on':''}" onclick="setTheme('light')">Light</button>
+          </div>
+        </div>
+      </div>
+    </details>
     <details class="section dropdown-section"${settingsWaterOpen ? ' open' : ''} ontoggle="settingsWaterOpen = this.open">
       <summary class="section-header"><span class="section-title">Water</span></summary>
       <div class="section-body">
