@@ -267,11 +267,34 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
   background:var(--surface-hover); border:1px solid var(--border); display:flex; align-items:flex-end;
 }
 .week-dot.is-today { border-color:var(--accent); box-shadow:0 0 0 1px rgba(76,140,245,0.35); }
+.week-dot.is-selected { border-color:var(--green-pop); box-shadow:0 0 0 1px rgba(0,230,118,0.35); }
+.week-dot.is-selected.is-today { box-shadow:0 0 0 1px rgba(76,140,245,0.35), 0 0 0 3px rgba(0,230,118,0.3); }
 .week-dot.future { opacity:0.4; }
+.week-dot:not(.future) { cursor:pointer; }
+.week-dot:not(.future):active { transform:scale(0.96); }
 .week-dot-fill { width:100%; background:linear-gradient(180deg, var(--green-pop), var(--accent)); transition:height 0.4s; }
 .week-dot-label { font-size:10px; font-weight:600; color:var(--text-dim); }
 .week-summary { font-size:13px; font-weight:600; margin-bottom:2px; }
 .streak-caption { font-size:12px; color:var(--text-dim); }
+.week-nav-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.week-nav-label { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
+.week-nav-btn {
+  width:26px; height:26px; border-radius:8px; border:1px solid var(--border); background:var(--surface-hover);
+  color:var(--text); font-size:15px; line-height:1; font-weight:700; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:all 0.15s;
+}
+.week-nav-btn:active { transform:scale(0.9); }
+.week-nav-btn:disabled { opacity:0.3; cursor:default; }
+.viewing-day-banner {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:11px 16px; margin-bottom:16px; border-radius:var(--radius-md);
+  background:var(--accent-glow); border:1px solid var(--accent); color:var(--accent);
+  font-size:12px; font-weight:600;
+}
+.viewing-day-banner button {
+  background:transparent; border:1px solid currentColor; color:inherit; border-radius:20px;
+  font-size:11px; font-weight:700; padding:4px 12px; cursor:pointer;
+}
 
 /* ===== [WATER] =============================================== */
 .water-visual {
@@ -914,6 +937,14 @@ function getWeekDates(anchorDs) {
   return dates;
 }
 const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function formatWeekRangeLabel(startDs, endDs) {
+  const s = parseDate(startDs), e = parseDate(endDs);
+  const startStr = s.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const endStr = s.getMonth() === e.getMonth()
+    ? e.toLocaleDateString('en-US', { day:'numeric' })
+    : e.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  return `${startStr} – ${endStr}`;
+}
 
 // ============ [STORAGE] ============
 function entryKey(ds) { return 'entry:' + ds; }
@@ -1276,7 +1307,8 @@ function renderStreakReportCard() {
     : (count === 0 ? 'Log today to start your streak.' : 'Log today to keep it going.');
 
   const today = getToday();
-  const dates = getWeekDates(today);
+  const dates = getWeekDates(weekViewAnchor);
+  const isCurrentWeek = dates.includes(today);
   const dayDots = dates.map(ds => {
     const e = loadEntry(ds);
     const hasData = !!(e && hasAnyData(e));
@@ -1286,10 +1318,16 @@ function renderStreakReportCard() {
     const visualPct = hasData ? Math.max(pct, 16) : 0;
     const isFuture = ds > today;
     const isToday = ds === today;
+    const isSelected = ds === activeDate;
     const dayLetter = DAY_NAMES[parseDate(ds).getDay()][0];
+    const dotClasses = ['week-dot'];
+    if (isFuture) dotClasses.push('future');
+    if (isToday) dotClasses.push('is-today');
+    if (isSelected) dotClasses.push('is-selected');
+    const dotAttrs = isFuture ? '' : ` data-action="select-day" data-date="${ds}"`;
     return `
       <div class="week-dot-col">
-        <div class="week-dot${isFuture ? ' future' : ''}${isToday ? ' is-today' : ''}" title="${hasData ? pct + '% logged' : 'No log'}">
+        <div class="${dotClasses.join(' ')}" title="${hasData ? pct + '% logged' : 'No log'}"${dotAttrs}>
           <div class="week-dot-fill" style="height:${visualPct}%"></div>
         </div>
         <span class="week-dot-label">${dayLetter}</span>
@@ -1306,7 +1344,10 @@ function renderStreakReportCard() {
   const avgPct = completedDays.length
     ? Math.round(completedDays.reduce((sum, ds) => sum + completionPct(loadEntry(ds)), 0) / completedDays.length)
     : 0;
-  const weekSummary = completedDays.length ? `${avgPct}% average completion this week` : `Log today to start this week's card`;
+  const weekSummary = completedDays.length
+    ? `${avgPct}% average completion ${isCurrentWeek ? 'this week' : 'that week'}`
+    : (isCurrentWeek ? `Log today to start this week's card` : `No entries logged that week`);
+  const weekLabel = isCurrentWeek ? 'This Week' : formatWeekRangeLabel(dates[0], dates[6]);
 
   return `
     <div class="section streak-card">
@@ -1315,6 +1356,11 @@ function renderStreakReportCard() {
         <span class="section-badge streak-badge">${todayLogged ? '\u{1F525} ' : ''}Day ${dayNum}</span>
       </div>
       <div class="section-body">
+        <div class="week-nav-row">
+          <button class="week-nav-btn" data-action="week-prev" aria-label="Previous week">&lsaquo;</button>
+          <span class="week-nav-label">${weekLabel}</span>
+          <button class="week-nav-btn" data-action="week-next" aria-label="Next week"${isCurrentWeek ? ' disabled' : ''}>&rsaquo;</button>
+        </div>
         <div class="week-dot-row">${dayDots}</div>
         <div class="week-summary">${weekSummary}</div>
         <div class="streak-caption">${caption}</div>
@@ -1327,6 +1373,14 @@ function renderStreakReportCard() {
 let activeContainerId = 'todayContent';
 let activeDate = getToday();
 let activeEntry = loadEntry(activeDate) || defaultEntry(activeDate);
+// Which week the "This Week" day selector is showing — independent of activeDate, so
+// paging through past weeks doesn't jump you to a different day until you tap one.
+let weekViewAnchor = getToday();
+
+function jumpToToday() {
+  weekViewAnchor = getToday();
+  openDailyView('todayContent', getToday());
+}
 
 function openDailyView(containerId, ds) {
   activeContainerId = containerId;
@@ -1429,8 +1483,15 @@ function renderDailyView() {
   const e = activeEntry;
   const container = document.getElementById(activeContainerId);
   let html = '';
-  if (activeContainerId === 'todayContent' && activeDate === getToday()) {
+  if (activeContainerId === 'todayContent') {
     html += renderStreakReportCard();
+    if (activeDate !== getToday()) {
+      html += `
+        <div class="viewing-day-banner">
+          <span>Viewing ${formatDate(activeDate)}</span>
+          <button onclick="jumpToToday()">Today</button>
+        </div>`;
+    }
   }
   html += renderWaterWidget(e);
   html += renderSectionsHtml(e);
@@ -1517,6 +1578,14 @@ function setupDelegatedHandlers(containerId) {
         const last = e.water.history.pop();
         e.water.total = Math.max(0, e.water.total - last);
       });
+    } else if (action === 'select-day') {
+      openDailyView('todayContent', t.dataset.date);
+    } else if (action === 'week-prev') {
+      weekViewAnchor = addDays(weekViewAnchor, -7);
+      renderDailyView();
+    } else if (action === 'week-next') {
+      weekViewAnchor = addDays(weekViewAnchor, 7);
+      renderDailyView();
     }
   });
 }
@@ -1610,7 +1679,7 @@ function switchTab(tab) {
     document.getElementById('screen-' + t).classList.toggle('active', t === tab);
     document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
   });
-  if (tab === 'today') openDailyView('todayContent', getToday());
+  if (tab === 'today') { weekViewAnchor = getToday(); openDailyView('todayContent', getToday()); }
   else if (tab === 'insights') renderInsights();
   else if (tab === 'history') renderHistoryList();
 }
