@@ -492,13 +492,16 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .insights-section-title-row { display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px; }
 .trend-edit-btn { border:1px solid var(--border); background:var(--surface-hover); color:var(--accent); font-size:12px; font-weight:700; padding:5px 12px; border-radius:20px; cursor:pointer; }
 .trend-edit-btn:active { transform:scale(0.96); }
-.trend-edit-list { display:flex; flex-direction:column; gap:6px; }
+.trend-edit-top-actions { display:flex; gap:6px; }
+.trend-edit-btn-save { border-color:var(--accent); background:var(--accent); color:#fff; }
+.trend-edit-list { display:flex; flex-direction:column; gap:6px; user-select:none; -webkit-user-select:none; }
 .trend-edit-row, .trend-edit-add-row {
   display:flex; align-items:center; gap:10px; padding:10px 12px;
   background:var(--surface-hover); border:1px solid var(--border); border-radius:12px;
 }
 .trend-edit-row.drag-source { visibility:hidden; }
-.trend-edit-handle { cursor:grab; color:var(--text-dim); font-size:14px; letter-spacing:-2px; touch-action:none; padding:2px 6px; }
+.trend-edit-handle { cursor:grab; color:var(--text-dim); font-size:14px; letter-spacing:-2px; touch-action:none; padding:2px 6px; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+body.trend-dragging { overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
 .trend-edit-label { flex:1; font-size:13px; font-weight:600; color:var(--text); }
 .trend-edit-remove, .trend-edit-add-btn {
   flex:0 0 auto; width:26px; height:26px; border-radius:50%; font-size:16px; line-height:24px;
@@ -2593,8 +2596,9 @@ function sectionTrendOptions() {
         });
 
       } else if (field.type === 'usedProduct') {
+        // No bare "used any product" option here (e.g. a standalone "Active" or "Wash") —
+        // just the specific products, which is what's actually useful to graph.
         const name = field.insightLabel || field.label;
-        opts.push(binaryOpt('field:' + field.key + '.used', name, e => { const v = e[field.key]; return v && (v.used === true || v.used === false) ? v.used : null; }));
         (field.productOptions || []).forEach(p => {
           opts.push(binaryOpt('field:' + field.key + '.product:' + p, `${name}: ${p}`, e => {
             const v = e[field.key];
@@ -2672,6 +2676,7 @@ function setupInsightsDelegatedHandlers() {
   function rowsExcept(row) { return [...document.querySelectorAll('#trendEditList .trend-edit-row')].filter(r => r !== row); }
   function onPointerMove(ev) {
     if (!dragRow) return;
+    ev.preventDefault();
     ghost.style.left = (ev.clientX - grabDx) + 'px';
     ghost.style.top = (ev.clientY - grabDy) + 'px';
     for (const sib of rowsExcept(dragRow)) {
@@ -2689,8 +2694,10 @@ function setupInsightsDelegatedHandlers() {
   }
   function onPointerUp() {
     if (!dragRow) return;
+    try { dragRow.releasePointerCapture(pointerId); } catch {}
     dragRow.classList.remove('drag-source');
     ghost.remove();
+    document.body.classList.remove('trend-dragging');
     insightsTrendEditLayout = [...document.querySelectorAll('#trendEditList .trend-edit-row')].map(r => r.dataset.id);
     dragRow = null; ghost = null;
     document.removeEventListener('pointermove', onPointerMove);
@@ -2704,6 +2711,12 @@ function setupInsightsDelegatedHandlers() {
     ev.preventDefault();
     dragRow = row;
     pointerId = ev.pointerId;
+    // Capturing the pointer to the row keeps every subsequent move/up event tied to this
+    // drag even if the finger strays onto a sibling row or off the list entirely — without
+    // it, fast drags could hand the gesture to the browser's native text-selection/scroll
+    // handling partway through, which is what made dragging feel glitchy.
+    try { row.setPointerCapture(pointerId); } catch {}
+    document.body.classList.add('trend-dragging');
     const rect = row.getBoundingClientRect();
     grabDx = ev.clientX - rect.left;
     grabDy = ev.clientY - rect.top;
@@ -2850,7 +2863,10 @@ function renderInsights() {
   el.innerHTML = `
     <div class="insights-section-title-row">
       <span class="insights-section-title" style="margin:0;">Trends</span>
-      ${insightsTrendEditMode ? '' : `<button type="button" class="trend-edit-btn" data-action="edit-trends">Edit</button>`}
+      ${insightsTrendEditMode ? `<div class="trend-edit-top-actions">
+        <button type="button" class="trend-edit-btn" data-action="cancel-edit-trends">Cancel</button>
+        <button type="button" class="trend-edit-btn trend-edit-btn-save" data-action="save-edit-trends">Save</button>
+      </div>` : `<button type="button" class="trend-edit-btn" data-action="edit-trends">Edit</button>`}
     </div>
     ${insightsTrendEditMode ? '' : `<div class="window-toggle">
       <button class="window-btn${insightsRangeMode==='30'?' active':''}" onclick="setInsightsRange('30')">Last 30 Days</button>
