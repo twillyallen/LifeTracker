@@ -447,24 +447,22 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .trend-panel { margin-bottom:14px; }
 .trend-panel-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .trend-panel-avg { font-weight:600; text-transform:none; letter-spacing:normal; }
-.trend-body { display:flex; align-items:stretch; gap:6px; }
-.trend-axis { flex:0 0 34px; width:34px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:9px; color:var(--text-dim); line-height:1; padding-bottom:16px; box-sizing:border-box; white-space:nowrap; overflow:hidden; }
+.trend-body { display:flex; align-items:stretch; gap:3px; }
+.trend-axis { flex:0 0 22px; width:22px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:8px; color:var(--text-dim); line-height:1; padding-bottom:16px; box-sizing:border-box; white-space:nowrap; overflow:hidden; }
 .trend-scroll { overflow-x:auto; padding-bottom:16px; flex:1; min-width:0; }
 .trend-scroll-inner {
   display:flex; align-items:stretch; gap:4px; height:70px; min-width:100%;
   background-image: repeating-linear-gradient(to top, var(--border) 0, var(--border) 1px, transparent 1px, transparent 10%);
 }
-.trend-col { flex:0 0 10px; display:flex; align-items:flex-end; }
+.trend-col { flex:1 1 0; display:flex; align-items:flex-end; }
 .trend-col.week-start { box-shadow:-1px 0 0 0 var(--border); }
-.trend-scroll-inner.trend-fit .trend-col { flex:1 1 0; }
 .trend-day {
   width:100%; border-radius:5px 5px 1px 1px; min-height:4px;
   background:linear-gradient(180deg, color-mix(in srgb, var(--bar-c, var(--border)) 100%, white 20%), var(--bar-c, var(--border)));
 }
 .trend-day.pop { box-shadow:0 0 8px var(--chart-good-glow); }
 .trend-daymarks { display:flex; gap:4px; margin-top:4px; }
-.trend-daymarks .trend-tick { flex:0 0 10px; text-align:center; font-size:8px; color:var(--text-dim); white-space:nowrap; }
-.trend-daymarks.trend-fit .trend-tick { flex:1 1 0; }
+.trend-daymarks .trend-tick { flex:1 1 0; text-align:center; font-size:9.5px; color:var(--text-dim); white-space:nowrap; }
 .insight-list { display:flex; flex-direction:column; gap:8px; }
 .insight-card {
   background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:13px 15px;
@@ -491,6 +489,30 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 }
 .insight-preview-progress { font-size:11px; font-weight:600; color:var(--accent); margin-top:6px; }
 .insights-section-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-dim); margin:16px 0 8px; }
+.insights-section-title-row { display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px; }
+.trend-edit-btn { border:1px solid var(--border); background:var(--surface-hover); color:var(--accent); font-size:12px; font-weight:700; padding:5px 12px; border-radius:20px; cursor:pointer; }
+.trend-edit-btn:active { transform:scale(0.96); }
+.trend-edit-list { display:flex; flex-direction:column; gap:6px; }
+.trend-edit-row, .trend-edit-add-row {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  background:var(--surface-hover); border:1px solid var(--border); border-radius:12px;
+}
+.trend-edit-row.drag-source { visibility:hidden; }
+.trend-edit-handle { cursor:grab; color:var(--text-dim); font-size:14px; letter-spacing:-2px; touch-action:none; padding:2px 6px; }
+.trend-edit-label { flex:1; font-size:13px; font-weight:600; color:var(--text); }
+.trend-edit-remove, .trend-edit-add-btn {
+  flex:0 0 auto; width:26px; height:26px; border-radius:50%; font-size:16px; line-height:24px;
+  text-align:center; padding:0; cursor:pointer;
+}
+.trend-edit-remove { border:1px solid var(--red-glow); background:rgba(248,113,113,0.12); color:var(--red); }
+.trend-edit-add-btn { border:1px solid var(--accent); background:var(--accent-glow); color:var(--accent); }
+.trend-edit-add-row { border-style:dashed; }
+.trend-edit-ghost { position:fixed; z-index:999; pointer-events:none; opacity:0.95; box-shadow:0 8px 24px rgba(0,0,0,0.45); }
+.trend-edit-actions { display:flex; gap:8px; margin-top:14px; }
+.trend-edit-actions button { flex:1; padding:12px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; }
+.trend-edit-cancel-btn { border:1px solid var(--border); background:var(--surface-hover); color:var(--text-dim); }
+.trend-edit-save-btn { border:1px solid var(--accent); background:var(--accent); color:#fff; }
+.trend-edit-save-btn:active, .trend-edit-cancel-btn:active { transform:scale(0.98); }
 .playbook-card {
   background:linear-gradient(160deg, rgba(76,140,245,0.05), var(--surface) 55%);
   border:1px solid rgba(76,140,245,0.25); border-radius:20px; padding:14px 16px 16px; margin-top:28px;
@@ -2424,6 +2446,278 @@ function buildInsightsSummary(engine) {
 
 // ============ [INSIGHTS: trend charts] ============
 let insightsRangeMode = '30'; // '30' | '7'
+// Which trend panels are shown and in what order — editable via the "Edit" button on the
+// Trends section (see startEditTrends/renderTrendEditPanel below) and persisted so the
+// layout sticks. Defaults to the original fixed four in their original order.
+const DEFAULT_TREND_LAYOUT = ['skinRating', 'sleepHours', 'stress', 'water'];
+let insightsTrendLayout = [...DEFAULT_TREND_LAYOUT];
+(function loadInsightsTrendLayout() {
+  try {
+    const raw = localStorage.getItem('insightsTrendLayout');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) { insightsTrendLayout = arr.map(String); return; }
+    }
+    // Migrate from the older "extra habit toggles" feature, which only ever appended
+    // custom habits after the fixed four — carry those selections into the new layout.
+    const legacyRaw = localStorage.getItem('insightsCustomTrendIds');
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      if (Array.isArray(legacy) && legacy.length) {
+        insightsTrendLayout = DEFAULT_TREND_LAYOUT.concat(legacy.map(String));
+        localStorage.setItem('insightsTrendLayout', JSON.stringify(insightsTrendLayout));
+      }
+    }
+  } catch {}
+})();
+function saveInsightsTrendLayoutToStorage() { localStorage.setItem('insightsTrendLayout', JSON.stringify(insightsTrendLayout)); }
+
+let insightsTrendEditMode = false;
+let insightsTrendEditLayout = []; // working copy while editing, discarded on Cancel
+function startEditTrends() {
+  insightsTrendEditLayout = [...insightsTrendLayout];
+  insightsTrendEditMode = true;
+  renderInsights();
+}
+function cancelEditTrends() {
+  insightsTrendEditMode = false;
+  renderInsights();
+}
+function saveEditTrends() {
+  insightsTrendLayout = [...insightsTrendEditLayout];
+  saveInsightsTrendLayoutToStorage();
+  insightsTrendEditMode = false;
+  renderInsights();
+}
+function removeEditTrend(id) {
+  insightsTrendEditLayout = insightsTrendEditLayout.filter(x => x !== id);
+  renderInsights();
+}
+function addEditTrend(id) {
+  if (!insightsTrendEditLayout.includes(id)) insightsTrendEditLayout.push(id);
+  renderInsights();
+}
+function builtinTrendDefs() {
+  const goal = getWaterGoal();
+  return [
+    { id: 'skinRating', label: 'Skin Rating', maxVal: 10, unit: null, binary: false,
+      getVal: e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--chart-good)':e.skinRating>=5?'var(--orange)':'var(--red)'} },
+    { id: 'sleepHours', label: 'Sleep Hours', maxVal: 9, unit: 'h', binary: false,
+      getVal: e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--chart-good)':e.sleepHours>=5?'var(--orange)':'var(--red)'} },
+    { id: 'stress', label: 'Stress', maxVal: 10, unit: null, binary: false,
+      getVal: e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)'}; } },
+    { id: 'water', label: 'Water', maxVal: goal, unit: 'oz', binary: false,
+      getVal: e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--chart-good)':e.water.total>=goal*0.45?'var(--chart-water)':'var(--red)'} },
+  ];
+}
+// Flattens CUSTOM_HABITS into individually-selectable trend options: toggle habits and
+// non-stress scale habits map 1:1, while product habits (e.g. Vitamins) expand into one
+// option per product (e.g. "Magnesium Glycinate") so a single product's usage can be
+// tracked on its own without pulling in the whole habit. 'stress' is excluded since it's
+// already covered by the built-in 'stress' def above.
+function customTrendOptions() {
+  const opts = [];
+  CUSTOM_HABITS.forEach(h => {
+    if (h.id === 'stress') return;
+    const key = customHabitFieldKey(h.id);
+    if (h.type === 'toggle') {
+      opts.push({
+        id: h.id, label: h.name, maxVal: 1, unit: null, binary: true,
+        getVal: e => {
+          const v = e[key];
+          if (v !== true && v !== false) return null;
+          return { raw: v ? 1 : 0, pct: v ? 100 : 8, color: v ? 'var(--chart-good)' : 'var(--red)' };
+        },
+      });
+    } else if (h.type === 'scale') {
+      const min = h.min ?? 1;
+      const bad = h.theme === 'bad';
+      opts.push({
+        id: h.id, label: h.name, maxVal: 10, unit: null, binary: false,
+        getVal: e => {
+          const v = e[key];
+          if (v === null || v === undefined) return null;
+          const color = bad ? (v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)') : (v>=7?'var(--chart-good)':v>=5?'var(--orange)':'var(--red)');
+          return { raw: v, pct: ((v - min) / (10 - min)) * 100, color };
+        },
+      });
+    } else if (h.type === 'product') {
+      (h.products || []).forEach(p => {
+        opts.push({
+          id: h.id + '::' + p, label: p, maxVal: 1, unit: null, binary: true,
+          getVal: e => {
+            const v = e[key];
+            if (!v || (v.used !== true && v.used !== false)) return null;
+            const used = v.used === true && Array.isArray(v.products) && v.products.includes(p);
+            return { raw: used ? 1 : 0, pct: used ? 100 : 8, color: used ? 'var(--chart-good)' : 'var(--red)' };
+          },
+        });
+      });
+    }
+  });
+  return opts;
+}
+// Turns fields from the AM/PM Skincare, Diet, and Bedtime sections of the daily log (see
+// SECTIONS) into selectable trend options — mirrors the field-type handling in
+// buildVariables() (the correlation engine) but produces {raw,pct,color} trend values
+// instead of classify()/bucket() predictor functions. Sleep/Lifestyle/Reflection are left
+// out: Sleep and Reflection's sliders aren't what was asked for, and Lifestyle's custom
+// habits are already covered by customTrendOptions() above.
+const TREND_SECTION_TITLES = ['AM Skincare', 'PM Skincare', 'Diet', 'Bedtime'];
+function sectionTrendOptions() {
+  const opts = [];
+  const binaryOpt = (id, label, getUsed) => ({
+    id, label, maxVal: 1, unit: null, binary: true,
+    getVal: e => { const used = getUsed(e); return used === null || used === undefined ? null : { raw: used ? 1 : 0, pct: used ? 100 : 8, color: used ? 'var(--chart-good)' : 'var(--red)' }; },
+  });
+  SECTIONS.forEach(section => {
+    if (!TREND_SECTION_TITLES.includes(section.title)) return;
+    section.fields.forEach(field => {
+      if (field.key === 'skinRating') return; // already a built-in def
+      if (field.type === 'toggle') {
+        opts.push(binaryOpt('field:' + field.key, field.label, e => { const v = e[field.key]; return v === true || v === false ? v : null; }));
+
+      } else if (field.type === 'slider') {
+        const cfg = field.slider;
+        const bad = cfg.theme === 'bad';
+        opts.push({
+          id: 'field:' + field.key, label: cfg.label, maxVal: cfg.max, unit: cfg.unit || null, binary: false,
+          getVal: e => {
+            const v = e[field.key];
+            if (v === null || v === undefined) return null;
+            const frac = (v - cfg.min) / (cfg.max - cfg.min);
+            const goodFrac = bad ? (1 - frac) : frac;
+            const color = goodFrac >= 0.7 ? 'var(--chart-good)' : goodFrac >= 0.5 ? 'var(--orange)' : 'var(--red)';
+            return { raw: v, pct: frac * 100, color };
+          },
+        });
+
+      } else if (field.type === 'usedProduct') {
+        const name = field.insightLabel || field.label;
+        opts.push(binaryOpt('field:' + field.key + '.used', name, e => { const v = e[field.key]; return v && (v.used === true || v.used === false) ? v.used : null; }));
+        (field.productOptions || []).forEach(p => {
+          opts.push(binaryOpt('field:' + field.key + '.product:' + p, `${name}: ${p}`, e => {
+            const v = e[field.key];
+            if (!v || (v.used !== true && v.used !== false)) return null;
+            return v.used === true && Array.isArray(v.products) && v.products.includes(p);
+          }));
+        });
+
+      } else if (field.type === 'cleanse3way') {
+        const values = [{ id: 'none', display: 'None' }, { id: 'rinse', display: 'Rinse' }].concat((field.productOptions || []).map(p => ({ id: p, display: p })));
+        values.forEach(val => {
+          opts.push(binaryOpt('field:' + field.key + ':' + val.id, `${field.label}: ${val.display}`, e => {
+            const c = e[field.key];
+            if (!c || !c.type) return null;
+            return (val.id === 'rinse' || val.id === 'none') ? c.type === val.id : (c.type === 'wash' && (c.products || []).includes(val.id));
+          }));
+        });
+      }
+    });
+  });
+  return opts;
+}
+function allTrendDefs() { return builtinTrendDefs().concat(customTrendOptions()).concat(sectionTrendOptions()); }
+function renderTrendEditPanel() {
+  const defs = allTrendDefs();
+  const byId = new Map(defs.map(d => [d.id, d]));
+  const availableDefs = defs.filter(d => !insightsTrendEditLayout.includes(d.id));
+  const rows = insightsTrendEditLayout.map(id => {
+    const d = byId.get(id);
+    if (!d) return ''; // stale id — habit/product it pointed to was deleted since the layout was saved
+    return `<div class="trend-edit-row" data-id="${escapeAttr(id)}">
+      <span class="trend-edit-handle" data-action="drag-handle">&#8942;&#8942;</span>
+      <span class="trend-edit-label">${escapeHtml(d.label)}</span>
+      <button type="button" class="trend-edit-remove" data-action="remove-trend" data-id="${escapeAttr(id)}">&minus;</button>
+    </div>`;
+  }).join('');
+  const addRows = availableDefs.map(d =>
+    `<div class="trend-edit-add-row">
+      <span class="trend-edit-label">${escapeHtml(d.label)}</span>
+      <button type="button" class="trend-edit-add-btn" data-action="add-trend" data-id="${escapeAttr(d.id)}">+</button>
+    </div>`
+  ).join('');
+  return `
+    <div class="trend-panel">
+      <div class="trend-panel-title">Displayed Graphs</div>
+      <div class="trend-edit-list" id="trendEditList">${rows || '<div class="no-data-msg">No graphs selected.</div>'}</div>
+    </div>
+    ${availableDefs.length ? `<div class="trend-panel"><div class="trend-panel-title">Add A Graph</div><div class="trend-edit-list">${addRows}</div></div>` : ''}
+    <div class="trend-edit-actions">
+      <button type="button" class="trend-edit-cancel-btn" data-action="cancel-edit-trends">Cancel</button>
+      <button type="button" class="trend-edit-save-btn" data-action="save-edit-trends">Save</button>
+    </div>`;
+}
+// Custom pointer-based drag reorder for #trendEditList — plain HTML5 drag-and-drop doesn't
+// fire reliably from touch on mobile, which is this app's primary surface. A dragged row's
+// live-updating position is followed by a fixed-position ghost (no layout math against a
+// moving transform); the real row is hidden in place and reordered among siblings by
+// comparing the pointer's Y position to each sibling's vertical center as the pointer moves.
+let insightsDelegatedHandlersReady = false;
+function setupInsightsDelegatedHandlers() {
+  if (insightsDelegatedHandlersReady) return;
+  insightsDelegatedHandlersReady = true;
+  const el = document.getElementById('insightsContent');
+  el.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-action]');
+    if (!t) return;
+    const action = t.dataset.action;
+    if (action === 'edit-trends') startEditTrends();
+    else if (action === 'cancel-edit-trends') cancelEditTrends();
+    else if (action === 'save-edit-trends') saveEditTrends();
+    else if (action === 'remove-trend') removeEditTrend(t.dataset.id);
+    else if (action === 'add-trend') addEditTrend(t.dataset.id);
+  });
+  let dragRow = null, ghost = null, grabDx = 0, grabDy = 0, pointerId = null;
+  function rowsExcept(row) { return [...document.querySelectorAll('#trendEditList .trend-edit-row')].filter(r => r !== row); }
+  function onPointerMove(ev) {
+    if (!dragRow) return;
+    ghost.style.left = (ev.clientX - grabDx) + 'px';
+    ghost.style.top = (ev.clientY - grabDy) + 'px';
+    for (const sib of rowsExcept(dragRow)) {
+      const rect = sib.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (ev.clientY < mid && sib.compareDocumentPosition(dragRow) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        sib.parentNode.insertBefore(dragRow, sib);
+        break;
+      }
+      if (ev.clientY > mid && sib.compareDocumentPosition(dragRow) & Node.DOCUMENT_POSITION_PRECEDING) {
+        sib.parentNode.insertBefore(dragRow, sib.nextSibling);
+        break;
+      }
+    }
+  }
+  function onPointerUp() {
+    if (!dragRow) return;
+    dragRow.classList.remove('drag-source');
+    ghost.remove();
+    insightsTrendEditLayout = [...document.querySelectorAll('#trendEditList .trend-edit-row')].map(r => r.dataset.id);
+    dragRow = null; ghost = null;
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+  }
+  el.addEventListener('pointerdown', ev => {
+    const handle = ev.target.closest('.trend-edit-handle');
+    if (!handle) return;
+    const row = handle.closest('.trend-edit-row');
+    if (!row) return;
+    ev.preventDefault();
+    dragRow = row;
+    pointerId = ev.pointerId;
+    const rect = row.getBoundingClientRect();
+    grabDx = ev.clientX - rect.left;
+    grabDy = ev.clientY - rect.top;
+    ghost = row.cloneNode(true);
+    ghost.classList.add('trend-edit-ghost');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = rect.left + 'px';
+    ghost.style.top = rect.top + 'px';
+    document.body.appendChild(ghost);
+    row.classList.add('drag-source');
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+  });
+}
 function lastNDates(n) {
   const today = getToday();
   const logged = listLoggedDates();
@@ -2438,7 +2732,8 @@ function trendDatesForRange() {
 }
 function shortDate(ds) { const [, m, d] = ds.split('-'); return `${parseInt(m, 10)}/${parseInt(d, 10)}`; }
 function isWeekStart(ds) { return new Date(ds + 'T00:00:00').getDay() === 0; }
-function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
+function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, opts) {
+  const binary = !!(opts && opts.binary);
   const raws = [];
   const bars = dates.map(ds => {
     const e = loadEntry(ds);
@@ -2447,29 +2742,41 @@ function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
     if (v === null || v === undefined) return `<div class="${colClass}"><div class="trend-day" style="height:4px;background:var(--border);"></div></div>`;
     raws.push(v.raw);
     const popClass = v.color === 'var(--chart-good)' ? ' pop' : '';
-    return `<div class="${colClass}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${ds}: ${v.raw}"></div></div>`;
+    const tip = binary ? `${ds}: ${v.raw ? 'Yes' : 'No'}` : `${ds}: ${v.raw}`;
+    return `<div class="${colClass}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${tip}"></div></div>`;
   }).join('');
-  // Week-start dates always get a date label; in fit mode (few enough bars to
-  // stretch across the panel) every day gets one since there's room for it.
+  // Week-start dates always get a date label; in fit mode (few enough bars — the 7-day
+  // view) every day gets one since there's room for it. All ranges stretch bars to fill
+  // the panel width (see .trend-col/.trend-daymarks .trend-tick), so nothing scrolls.
   const ticks = dates.map(ds => `<div class="trend-tick">${(fit || isWeekStart(ds)) ? shortDate(ds) : ''}</div>`).join('');
   const fmt = n => unit ? `${n}${unit}` : `${n}`;
-  const axis = `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
+  const axis = binary
+    ? `<div class="trend-axis"><span>Yes</span><span></span><span>No</span></div>`
+    : `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
   let avgLabel = '';
   if (raws.length) {
-    const avg = Math.round((raws.reduce((a,b)=>a+b,0) / raws.length) * 10) / 10;
-    avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
+    if (binary) {
+      const pct = Math.round((raws.filter(r => r).length / raws.length) * 100);
+      avgLabel = ` <span class="trend-panel-avg">(${pct}% of days)</span>`;
+    } else {
+      const avg = Math.round((raws.reduce((a,b)=>a+b,0) / raws.length) * 10) / 10;
+      avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
+    }
   }
-  return `<div class="trend-panel"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner${fit ? ' trend-fit' : ''}">${bars}</div><div class="trend-daymarks${fit ? ' trend-fit' : ''}">${ticks}</div></div></div></div>`;
+  return `<div class="trend-panel"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner">${bars}</div><div class="trend-daymarks">${ticks}</div></div></div></div>`;
 }
 function renderAllTrendPanels() {
+  if (insightsTrendEditMode) return renderTrendEditPanel();
   const dates = trendDatesForRange();
-  const goal = getWaterGoal();
-  const fit = insightsRangeMode === '7'; // few enough bars to stretch across the panel instead of scrolling
+  const fit = insightsRangeMode === '7'; // few enough bars to label every day instead of just week-starts
+  const byId = new Map(allTrendDefs().map(d => [d.id, d]));
   let html = '';
-  html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--chart-good)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
-  html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--chart-good)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
-  html += renderTrendPanel('Stress', dates, e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)'}; }, 10, null, fit);
-  html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--chart-good)':e.water.total>=goal*0.45?'var(--chart-water)':'var(--red)'}, goal, 'oz', fit);
+  insightsTrendLayout.forEach(id => {
+    const d = byId.get(id);
+    if (!d) return; // stale id — habit/product it pointed to was deleted since the layout was saved
+    html += renderTrendPanel(d.label, dates, d.getVal, d.maxVal, d.unit, fit, { binary: d.binary });
+  });
+  if (!insightsTrendLayout.length) html += `<div class="no-data-msg">No graphs selected — tap Edit to add some.</div>`;
   return html;
 }
 
@@ -2514,6 +2821,7 @@ function renderPreGateInsightPreview(loggedCount) {
 }
 function renderInsights() {
   const el = document.getElementById('insightsContent');
+  setupInsightsDelegatedHandlers();
   const loggedCount = listAllEntries().length;
   if (loggedCount < 7) {
     const pct = Math.round((loggedCount / 7) * 100);
@@ -2540,11 +2848,14 @@ function renderInsights() {
     : `<div class="no-data-msg">Nothing standing out yet.</div>`;
 
   el.innerHTML = `
-    <div class="insights-section-title">Trends</div>
-    <div class="window-toggle">
+    <div class="insights-section-title-row">
+      <span class="insights-section-title" style="margin:0;">Trends</span>
+      ${insightsTrendEditMode ? '' : `<button type="button" class="trend-edit-btn" data-action="edit-trends">Edit</button>`}
+    </div>
+    ${insightsTrendEditMode ? '' : `<div class="window-toggle">
       <button class="window-btn${insightsRangeMode==='30'?' active':''}" onclick="setInsightsRange('30')">Last 30 Days</button>
       <button class="window-btn${insightsRangeMode==='7'?' active':''}" onclick="setInsightsRange('7')">Last 7 Days</button>
-    </div>
+    </div>`}
     ${renderAllTrendPanels()}
 
     <details class="playbook-card dropdown-section"${insightsSectionOpen ? ' open' : ''} ontoggle="insightsSectionOpen = this.open">
