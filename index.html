@@ -445,8 +445,12 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .export-btn { background:var(--surface-hover); border:1px solid var(--border); color:var(--text); font-size:13px; font-weight:600; padding:12px; border-radius:12px; cursor:pointer; text-align:center; }
 .export-btn:active { transform:scale(0.98); }
 .trend-panel { margin-bottom:14px; }
-.trend-panel-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.trend-panel-title { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .trend-panel-avg { font-weight:600; text-transform:none; letter-spacing:normal; }
+.trend-panel-remove { flex:none; background:none; border:none; color:var(--text-dim); font-size:15px; line-height:1; cursor:pointer; padding:2px 4px; text-transform:none; }
+.trend-panel-remove:active { color:var(--red); }
+.trend-picker { margin-bottom:18px; }
+.trend-picker-label { font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .trend-body { display:flex; align-items:stretch; gap:6px; }
 .trend-axis { flex:0 0 34px; width:34px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:9px; color:var(--text-dim); line-height:1; padding-bottom:16px; box-sizing:border-box; white-space:nowrap; overflow:hidden; }
 .trend-scroll { overflow-x:auto; padding-bottom:16px; flex:1; min-width:0; }
@@ -2438,7 +2442,7 @@ function trendDatesForRange() {
 }
 function shortDate(ds) { const [, m, d] = ds.split('-'); return `${parseInt(m, 10)}/${parseInt(d, 10)}`; }
 function isWeekStart(ds) { return new Date(ds + 'T00:00:00').getDay() === 0; }
-function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
+function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, axisLabels, removeId) {
   const raws = [];
   const bars = dates.map(ds => {
     const e = loadEntry(ds);
@@ -2449,28 +2453,99 @@ function renderTrendPanel(title, dates, getVal, maxVal, unit, fit) {
     const popClass = v.color === 'var(--chart-good)' ? ' pop' : '';
     return `<div class="${colClass}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${ds}: ${v.raw}"></div></div>`;
   }).join('');
-  // Week-start dates always get a date label; in fit mode (few enough bars to
-  // stretch across the panel) every day gets one since there's room for it.
-  const ticks = dates.map(ds => `<div class="trend-tick">${(fit || isWeekStart(ds)) ? shortDate(ds) : ''}</div>`).join('');
+  // Week-start dates always get a date label; when there's few enough bars to stretch
+  // across the panel with room to spare, every day gets one instead.
+  const dailyTicks = fit && dates.length <= 10;
+  const ticks = dates.map(ds => `<div class="trend-tick">${(dailyTicks || isWeekStart(ds)) ? shortDate(ds) : ''}</div>`).join('');
   const fmt = n => unit ? `${n}${unit}` : `${n}`;
-  const axis = `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
+  const axis = axisLabels
+    ? `<div class="trend-axis"><span>${escapeHtml(axisLabels[0])}</span><span>${escapeHtml(axisLabels[1])}</span><span>${escapeHtml(axisLabels[2])}</span></div>`
+    : `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
   let avgLabel = '';
   if (raws.length) {
-    const avg = Math.round((raws.reduce((a,b)=>a+b,0) / raws.length) * 10) / 10;
-    avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
+    if (axisLabels) {
+      // boolean-style panel (yes/no, used/not used) — a hit count reads better than an average.
+      const count = raws.filter(r => r === 1).length;
+      avgLabel = ` <span class="trend-panel-avg">(${count} of ${raws.length} days)</span>`;
+    } else {
+      const avg = Math.round((raws.reduce((a,b)=>a+b,0) / raws.length) * 10) / 10;
+      avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
+    }
   }
-  return `<div class="trend-panel"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner${fit ? ' trend-fit' : ''}">${bars}</div><div class="trend-daymarks${fit ? ' trend-fit' : ''}">${ticks}</div></div></div></div>`;
+  const removeBtn = removeId ? `<button type="button" class="trend-panel-remove" data-action="toggle-trend-item" data-id="${escapeAttr(removeId)}" aria-label="Remove ${escapeAttr(title)} graph">&times;</button>` : '';
+  return `<div class="trend-panel"><div class="trend-panel-title"><span>${title}${avgLabel}</span>${removeBtn}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner${fit ? ' trend-fit' : ''}">${bars}</div><div class="trend-daymarks${fit ? ' trend-fit' : ''}">${ticks}</div></div></div></div>`;
+}
+// Any custom habit can be plotted as its own trend panel (toggled on from the "Add Habit
+// Graph" picker in Insights). Product-type habits (e.g. Vitamins) are broken out per-product
+// (e.g. "Vitamins: Magnesium Glycinate") since usage is tracked per product, not per habit.
+// 'stress' is excluded because the seeded Stress habit already has its own fixed panel above.
+function customHabitTrendItems() {
+  const items = [];
+  CUSTOM_HABITS.forEach(h => {
+    if (h.id === 'stress') return;
+    if (h.type === 'product') {
+      (h.products || []).forEach(p => items.push({ id: `${h.id}::${p}`, label: `${h.name}: ${p}`, habit: h, product: p }));
+    } else {
+      items.push({ id: h.id, label: h.name, habit: h });
+    }
+  });
+  return items;
+}
+function customTrendGetVal(item) {
+  const key = customHabitFieldKey(item.habit.id);
+  if (item.product !== undefined) {
+    return e => {
+      const f = e[key];
+      if (!f || f.used === null || f.used === undefined) return null;
+      const used = f.used === true && Array.isArray(f.products) && f.products.includes(item.product);
+      return { raw: used ? 1 : 0, pct: used ? 100 : 8, color: used ? 'var(--chart-good)' : 'var(--red)' };
+    };
+  }
+  if (item.habit.type === 'scale') {
+    const bad = item.habit.theme === 'bad';
+    return e => {
+      const v = e[key];
+      if (v === null || v === undefined) return null;
+      const color = bad ? (v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)')
+                         : (v>=7?'var(--chart-good)':v>=5?'var(--orange)':'var(--red)');
+      return { raw: v, pct: (v/10)*100, color };
+    };
+  }
+  return e => {
+    const v = e[key];
+    if (v === null || v === undefined) return null;
+    return { raw: v ? 1 : 0, pct: v ? 100 : 8, color: v ? 'var(--chart-good)' : 'var(--red)' };
+  };
+}
+function customTrendAxisLabels(item) {
+  if (item.habit.type === 'scale') return null; // plain 0–10 axis, same as the Stress panel
+  return item.product !== undefined ? ['Used', '', 'Not used'] : ['Yes', '', 'No'];
 }
 function renderAllTrendPanels() {
   const dates = trendDatesForRange();
   const goal = getWaterGoal();
-  const fit = insightsRangeMode === '7'; // few enough bars to stretch across the panel instead of scrolling
+  const fit = true; // always stretch bars to fill the panel width — no horizontal scrolling
   let html = '';
   html += renderTrendPanel('Skin Rating', dates, e => e.skinRating===null?null:{raw:e.skinRating, pct:(e.skinRating/10)*100, color: e.skinRating>=7?'var(--chart-good)':e.skinRating>=5?'var(--orange)':'var(--red)'}, 10, null, fit);
   html += renderTrendPanel('Sleep Hours', dates, e => e.sleepHours===null?null:{raw:e.sleepHours, pct:(e.sleepHours/9)*100, color: e.sleepHours>=7?'var(--chart-good)':e.sleepHours>=5?'var(--orange)':'var(--red)'}, 9, 'h', fit);
   html += renderTrendPanel('Stress', dates, e => { const v = e[customHabitFieldKey('stress')]; return v===null||v===undefined?null:{raw:v, pct:(v/10)*100, color: v<=3?'var(--chart-good)':v<=6?'var(--orange)':'var(--red)'}; }, 10, null, fit);
   html += renderTrendPanel('Water', dates, e => e.water.total<=0?null:{raw:e.water.total, pct:(e.water.total/goal)*100, color: e.water.total>=goal?'var(--chart-good)':e.water.total>=goal*0.45?'var(--chart-water)':'var(--red)'}, goal, 'oz', fit);
+
+  const itemsById = new Map(customHabitTrendItems().map(it => [it.id, it]));
+  insightsCustomTrendIds.forEach(id => {
+    const item = itemsById.get(id);
+    if (!item) return;
+    html += renderTrendPanel(item.label, dates, customTrendGetVal(item), 10, null, fit, customTrendAxisLabels(item), item.id);
+  });
   return html;
+}
+function renderCustomTrendPicker() {
+  const items = customHabitTrendItems();
+  if (!items.length) return '';
+  return `<div class="trend-picker">
+    <div class="trend-picker-label">Add Habit Graph</div>
+    <div class="chip-row">${items.map(it => `<button type="button" class="chip${insightsCustomTrendIds.includes(it.id)?' selected':''}" data-action="toggle-trend-item" data-id="${escapeAttr(it.id)}">${escapeHtml(it.label)}</button>`).join('')}</div>
+  </div>`;
 }
 
 // ============ [INSIGHTS: render] ============
@@ -2481,6 +2556,32 @@ let playbookSectionOpen = false;
 function setInsightsWindow(mode) { insightsWindowMode = mode; renderInsights(); }
 function setInsightsRange(mode) { insightsRangeMode = mode; renderInsights(); }
 function setInsightsOutcome(mode) { insightsOutcomeMode = mode; renderInsights(); }
+
+// Which custom-habit trend panels the user has chosen to show, beyond the fixed four
+// (Skin Rating / Sleep Hours / Stress / Water). Persisted so the selection survives reloads.
+function loadInsightsCustomTrendIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('insightsCustomTrendIds') || '[]');
+    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : [];
+  } catch { return []; }
+}
+let insightsCustomTrendIds = loadInsightsCustomTrendIds();
+function toggleInsightsCustomTrend(id) {
+  const idx = insightsCustomTrendIds.indexOf(id);
+  if (idx === -1) insightsCustomTrendIds.push(id); else insightsCustomTrendIds.splice(idx, 1);
+  localStorage.setItem('insightsCustomTrendIds', JSON.stringify(insightsCustomTrendIds));
+  renderInsights();
+}
+let insightsDelegatedHandlersReady = false;
+function setupInsightsDelegatedHandlers() {
+  if (insightsDelegatedHandlersReady) return;
+  insightsDelegatedHandlersReady = true;
+  document.getElementById('insightsContent').addEventListener('click', ev => {
+    const t = ev.target.closest('[data-action="toggle-trend-item"]');
+    if (!t) return;
+    toggleInsightsCustomTrend(t.dataset.id);
+  });
+}
 
 function renderInsightDetail(r, outcomeInfo) {
   if (r.isSlider) {
@@ -2545,6 +2646,7 @@ function renderInsights() {
       <button class="window-btn${insightsRangeMode==='30'?' active':''}" onclick="setInsightsRange('30')">Last 30 Days</button>
       <button class="window-btn${insightsRangeMode==='7'?' active':''}" onclick="setInsightsRange('7')">Last 7 Days</button>
     </div>
+    ${renderCustomTrendPicker()}
     ${renderAllTrendPanels()}
 
     <details class="playbook-card dropdown-section"${insightsSectionOpen ? ' open' : ''} ontoggle="insightsSectionOpen = this.open">
@@ -3111,6 +3213,7 @@ function startTutorial() {
 setupDelegatedHandlers('todayContent');
 setupDelegatedHandlers('historyDetailContent');
 setupSettingsDelegatedHandlers();
+setupInsightsDelegatedHandlers();
 initSliderDrag('todayContent');
 initSliderDrag('historyDetailContent');
 openDailyView('todayContent', getToday());
