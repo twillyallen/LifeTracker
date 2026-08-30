@@ -444,23 +444,33 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .export-row { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
 .export-btn { background:var(--surface-hover); border:1px solid var(--border); color:var(--text); font-size:13px; font-weight:600; padding:12px; border-radius:12px; cursor:pointer; text-align:center; }
 .export-btn:active { transform:scale(0.98); }
-.trend-panel { margin-bottom:14px; }
+.trend-panel { margin-bottom:14px; position:relative; }
 .trend-panel-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .trend-panel-avg { font-weight:600; text-transform:none; letter-spacing:normal; }
-.trend-body { display:flex; align-items:stretch; gap:3px; }
-.trend-axis { flex:0 0 22px; width:22px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:8px; color:var(--text-dim); line-height:1; padding-bottom:16px; box-sizing:border-box; white-space:nowrap; overflow:hidden; }
+.trend-body { display:flex; align-items:stretch; gap:3px; position:relative; }
+.trend-axis { flex:0 0 22px; width:22px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:8px; color:var(--text-dim); line-height:1; white-space:nowrap; overflow:hidden; }
 .trend-scroll { overflow-x:auto; padding-bottom:16px; flex:1; min-width:0; }
 .trend-scroll-inner {
-  display:flex; align-items:stretch; gap:4px; height:70px; min-width:100%;
+  display:flex; align-items:stretch; gap:4px; height:70px; min-width:100%; touch-action:pan-y;
   background-image: repeating-linear-gradient(to top, var(--border) 0, var(--border) 1px, transparent 1px, transparent 10%);
 }
-.trend-col { flex:1 1 0; display:flex; align-items:flex-end; }
+.trend-panel.scrubbing .trend-scroll-inner { touch-action:none; }
+.trend-col { flex:1 1 0; display:flex; align-items:flex-end; position:relative; }
 .trend-col.week-start { box-shadow:-1px 0 0 0 var(--border); }
 .trend-day {
   width:100%; border-radius:5px 5px 1px 1px; min-height:4px;
   background:linear-gradient(180deg, color-mix(in srgb, var(--bar-c, var(--border)) 100%, white 20%), var(--bar-c, var(--border)));
 }
 .trend-day.pop { box-shadow:0 0 8px var(--chart-good-glow); }
+.trend-col.scrub-active::before {
+  content:''; position:absolute; top:0; bottom:0; left:50%; width:1px; background:var(--text-dim); opacity:0.35; pointer-events:none;
+}
+.trend-col.scrub-active .trend-day { filter:brightness(1.3); outline:1.5px solid var(--text); outline-offset:-1px; }
+.trend-scrub-tip {
+  position:absolute; top:0; right:0; background:var(--surface); border:1px solid var(--accent);
+  color:var(--text); font-size:11px; font-weight:700; padding:3px 9px; border-radius:8px; white-space:nowrap; pointer-events:none;
+  z-index:5; box-shadow:0 6px 16px rgba(0,0,0,0.35);
+}
 .trend-daymarks { display:flex; gap:4px; margin-top:4px; }
 .trend-daymarks .trend-tick { flex:1 1 0; text-align:center; font-size:9.5px; color:var(--text-dim); white-space:nowrap; }
 .insight-list { display:flex; flex-direction:column; gap:8px; }
@@ -2730,6 +2740,56 @@ function setupInsightsDelegatedHandlers() {
     document.addEventListener('pointermove', onPointerMove);
     document.addEventListener('pointerup', onPointerUp);
   });
+  // Scrub-to-inspect: press and drag across a trend chart's bars to see each day's value as
+  // a tooltip that follows your finger, with a short vibration pulse (where the device
+  // supports the Vibration API — notably not iOS Safari) each time the scrub crosses into a
+  // new day, so the motion is felt as well as seen.
+  let scrub = null; // { panel, scrollInner, cols, tip, lastIdx, activeCol }
+  function scrubUpdate(clientX) {
+    if (!scrub || !scrub.cols.length) return;
+    const rect = scrub.scrollInner.getBoundingClientRect();
+    const frac = rect.width ? (clientX - rect.left) / rect.width : 0;
+    const idx = Math.max(0, Math.min(scrub.cols.length - 1, Math.floor(frac * scrub.cols.length)));
+    if (idx === scrub.lastIdx) return;
+    scrub.lastIdx = idx;
+    if (scrub.activeCol) scrub.activeCol.classList.remove('scrub-active');
+    const col = scrub.cols[idx];
+    col.classList.add('scrub-active');
+    // The value readout is docked to the panel's top-right corner rather than following the
+    // scrubbed bar — a floating tooltip above the bar collided with the panel title whenever
+    // you scrubbed a bar under (or near) the title text.
+    scrub.tip.textContent = `${shortDate(col.dataset.date)} · ${col.dataset.label}`;
+    scrub.activeCol = col;
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+  function scrubMove(ev) { if (scrub) { ev.preventDefault(); scrubUpdate(ev.clientX); } }
+  function scrubEnd() {
+    if (!scrub) return;
+    if (scrub.activeCol) scrub.activeCol.classList.remove('scrub-active');
+    scrub.panel.classList.remove('scrubbing');
+    scrub.tip.remove();
+    scrub = null;
+    document.removeEventListener('pointermove', scrubMove);
+    document.removeEventListener('pointerup', scrubEnd);
+    document.removeEventListener('pointercancel', scrubEnd);
+  }
+  el.addEventListener('pointerdown', ev => {
+    const scrollInner = ev.target.closest('.trend-scroll-inner');
+    if (!scrollInner || !scrollInner.children.length) return;
+    const panel = scrollInner.closest('.trend-panel');
+    if (!panel) return;
+    ev.preventDefault();
+    try { scrollInner.setPointerCapture(ev.pointerId); } catch {}
+    panel.classList.add('scrubbing');
+    const tip = document.createElement('div');
+    tip.className = 'trend-scrub-tip';
+    panel.appendChild(tip);
+    scrub = { panel, scrollInner, cols: [...scrollInner.querySelectorAll('.trend-col')], tip, lastIdx: -1, activeCol: null };
+    scrubUpdate(ev.clientX);
+    document.addEventListener('pointermove', scrubMove);
+    document.addEventListener('pointerup', scrubEnd);
+    document.addEventListener('pointercancel', scrubEnd);
+  });
 }
 function lastNDates(n) {
   const today = getToday();
@@ -2748,21 +2808,21 @@ function isWeekStart(ds) { return new Date(ds + 'T00:00:00').getDay() === 0; }
 function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, opts) {
   const binary = !!(opts && opts.binary);
   const raws = [];
+  const fmt = n => unit ? `${n}${unit}` : `${n}`;
   const bars = dates.map(ds => {
     const e = loadEntry(ds);
     const v = e ? getVal(e) : null;
     const colClass = `trend-col${isWeekStart(ds) ? ' week-start' : ''}`;
-    if (v === null || v === undefined) return `<div class="${colClass}"><div class="trend-day" style="height:4px;background:var(--border);"></div></div>`;
+    if (v === null || v === undefined) return `<div class="${colClass}" data-date="${ds}" data-label="No data"><div class="trend-day" style="height:4px;background:var(--border);"></div></div>`;
     raws.push(v.raw);
     const popClass = v.color === 'var(--chart-good)' ? ' pop' : '';
-    const tip = binary ? `${ds}: ${v.raw ? 'Yes' : 'No'}` : `${ds}: ${v.raw}`;
-    return `<div class="${colClass}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${tip}"></div></div>`;
+    const label = binary ? (v.raw ? 'Yes' : 'No') : fmt(v.raw);
+    return `<div class="${colClass}" data-date="${ds}" data-label="${escapeAttr(label)}"><div class="trend-day${popClass}" style="height:${Math.max(8, Math.min(100, v.pct))}%;--bar-c:${v.color};" title="${ds}: ${label}"></div></div>`;
   }).join('');
   // Week-start dates always get a date label; in fit mode (few enough bars — the 7-day
   // view) every day gets one since there's room for it. All ranges stretch bars to fill
   // the panel width (see .trend-col/.trend-daymarks .trend-tick), so nothing scrolls.
   const ticks = dates.map(ds => `<div class="trend-tick">${(fit || isWeekStart(ds)) ? shortDate(ds) : ''}</div>`).join('');
-  const fmt = n => unit ? `${n}${unit}` : `${n}`;
   const axis = binary
     ? `<div class="trend-axis"><span>Yes</span><span></span><span>No</span></div>`
     : `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
