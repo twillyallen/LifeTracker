@@ -451,10 +451,9 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .trend-axis { flex:0 0 22px; width:22px; height:70px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:8px; color:var(--text-dim); line-height:1; white-space:nowrap; overflow:hidden; }
 .trend-scroll { overflow-x:auto; padding-bottom:16px; flex:1; min-width:0; }
 .trend-scroll-inner {
-  display:flex; align-items:stretch; gap:4px; height:70px; min-width:100%; touch-action:pan-y;
+  display:flex; align-items:stretch; gap:4px; height:70px; min-width:100%; touch-action:none;
   background-image: repeating-linear-gradient(to top, var(--border) 0, var(--border) 1px, transparent 1px, transparent 10%);
 }
-.trend-panel.scrubbing .trend-scroll-inner { touch-action:none; }
 .trend-col { flex:1 1 0; display:flex; align-items:flex-end; position:relative; }
 .trend-col.week-start { box-shadow:-1px 0 0 0 var(--border); }
 .trend-day {
@@ -2766,7 +2765,6 @@ function setupInsightsDelegatedHandlers() {
   function scrubEnd() {
     if (!scrub) return;
     if (scrub.activeCol) scrub.activeCol.classList.remove('scrub-active');
-    scrub.panel.classList.remove('scrubbing');
     scrub.tip.remove();
     scrub = null;
     document.removeEventListener('pointermove', scrubMove);
@@ -2780,7 +2778,6 @@ function setupInsightsDelegatedHandlers() {
     if (!panel) return;
     ev.preventDefault();
     try { scrollInner.setPointerCapture(ev.pointerId); } catch {}
-    panel.classList.add('scrubbing');
     const tip = document.createElement('div');
     tip.className = 'trend-scrub-tip';
     panel.appendChild(tip);
