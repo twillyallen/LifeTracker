@@ -1146,7 +1146,7 @@ const SECTIONS = [
   { title: 'AM Skincare', fields: [
     { key:'skinRating', type:'slider', slider:SLIDERS.skinRating },
     { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true, outcomes:['skinRating'] },
-    { key:'amCleanse', type:'cleanse3way', label:'Cleanse', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'amCleanse', type:'cleanse3way', label:'Cleanse', insightLabel:'AM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
     { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'AM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen, outcomes:['skinRating'] },
   ]},
@@ -1159,7 +1159,7 @@ const SECTIONS = [
   ]},
   { title: 'Lifestyle', fields: buildLifestyleFields() },
   { title: 'PM Skincare', fields: [
-    { key:'pmWash', type:'usedProduct', label:'Wash', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'pmWash', type:'usedProduct', label:'Wash', insightLabel:'PM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
     { key:'pmActive', type:'usedProduct', label:'Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'pmMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'PM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'vaseline', type:'toggle', label:'Vaseline', outcomes:['skinRating'] },
@@ -2178,10 +2178,11 @@ function buildVariables(entries, outcomeKey) {
         if (c.type === 'wash') (c.products || []).forEach(p => values.add(p));
         else values.add(c.type);
       });
+      const cleanseName = field.insightLabel || field.label;
       values.forEach(val => {
         const display = val === 'rinse' ? 'Rinse' : val === 'none' ? 'None' : val;
         vars.push({
-          id: field.key + ':' + val, name: field.label + ': ' + display,
+          id: field.key + ':' + val, name: cleanseName + ': ' + display,
           classify: e => {
             const c = e[field.key];
             if (!c || !c.type) return undefined;
@@ -2617,9 +2618,10 @@ function sectionTrendOptions() {
         });
 
       } else if (field.type === 'cleanse3way') {
+        const cleanseName = field.insightLabel || field.label;
         const values = [{ id: 'none', display: 'None' }, { id: 'rinse', display: 'Rinse' }].concat((field.productOptions || []).map(p => ({ id: p, display: p })));
         values.forEach(val => {
-          opts.push(binaryOpt('field:' + field.key + ':' + val.id, `${field.label}: ${val.display}`, e => {
+          opts.push(binaryOpt('field:' + field.key + ':' + val.id, `${cleanseName}: ${val.display}`, e => {
             const c = e[field.key];
             if (!c || !c.type) return null;
             return (val.id === 'rinse' || val.id === 'none') ? c.type === val.id : (c.type === 'wash' && (c.products || []).includes(val.id));
