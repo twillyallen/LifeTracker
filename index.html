@@ -2570,13 +2570,13 @@ function customTrendOptions() {
   });
   return opts;
 }
-// Turns fields from the AM/PM Skincare, Diet, and Bedtime sections of the daily log (see
-// SECTIONS) into selectable trend options — mirrors the field-type handling in
+// Turns fields from the AM/PM Skincare, Diet, Bedtime, and Reflection sections of the daily
+// log (see SECTIONS) into selectable trend options — mirrors the field-type handling in
 // buildVariables() (the correlation engine) but produces {raw,pct,color} trend values
-// instead of classify()/bucket() predictor functions. Sleep/Lifestyle/Reflection are left
-// out: Sleep and Reflection's sliders aren't what was asked for, and Lifestyle's custom
-// habits are already covered by customTrendOptions() above.
-const TREND_SECTION_TITLES = ['AM Skincare', 'PM Skincare', 'Diet', 'Bedtime'];
+// instead of classify()/bucket() predictor functions. Sleep/Lifestyle are left out: Sleep's
+// slider isn't what was asked for, and Lifestyle's custom habits are already covered by
+// customTrendOptions() above.
+const TREND_SECTION_TITLES = ['AM Skincare', 'PM Skincare', 'Diet', 'Bedtime', 'Reflection'];
 function sectionTrendOptions() {
   const opts = [];
   const binaryOpt = (id, label, getUsed) => ({
