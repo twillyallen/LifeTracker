@@ -1172,7 +1172,7 @@ const SECTIONS = [
     { key:'skinRating', type:'slider', slider:SLIDERS.skinRating },
     { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true, outcomes:['skinRating'] },
     { key:'amCleanse', type:'cleanse3way', label:'Cleanse', insightLabel:'AM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
-    { key:'amActive', type:'usedProduct', label:'Active', insightLabel:'AM Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
+    { key:'amActive', type:'usedProduct', label:'Active', insightLabel:'AM Active', addedOn:'2026-11-28', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'AM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen, outcomes:['skinRating'] },
   ]},
@@ -1212,6 +1212,10 @@ function completionPct(e) {
   let applicable = 1, logged = (e.water && e.water.total > 0) ? 1 : 0; // water counts as one pseudo-field
   SECTIONS.forEach(section => section.fields.forEach(field => {
     if (field.showIf && !field.showIf(e)) return;
+    if (field.excludeFromCompletion) return;
+    // A field added to the app after this day couldn't have been logged then, so it
+    // shouldn't drag older days below 100%.
+    if (field.addedOn && e.date && e.date < field.addedOn) return;
     applicable++;
     if (isFieldLogged(field, e)) logged++;
   }));
