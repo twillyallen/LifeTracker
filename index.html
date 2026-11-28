@@ -65,7 +65,7 @@
   --glass-shadow: 0 1px 1px rgba(0,0,0,0.2), 0 8px 20px -6px rgba(0,0,0,0.45), 0 24px 48px -20px rgba(0,0,0,0.5);
   --glass-sheen: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.02);
   --dash: rgba(255,255,255,0.6);
-  --bar-bg: rgba(11,12,14,0.82);
+  --bar-bg: rgba(11,12,14,0.76);
   --overlay-bg: rgba(14,15,17,0.88);
   --serif: 'Playfair Display', Georgia, serif;
   --ease: cubic-bezier(0.16,1,0.3,1);
@@ -108,7 +108,7 @@
   --glass-shadow: 0 1px 1px rgba(17,24,39,0.03), 0 8px 20px -6px rgba(17,24,39,0.10), 0 24px 48px -20px rgba(17,24,39,0.14);
   --glass-sheen: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.03);
   --dash: rgba(17,24,39,0.35);
-  --bar-bg: rgba(148, 149, 150, 0.65);
+  --bar-bg: rgba(148, 149, 150, 0.59);
   --overlay-bg: rgba(231,233,237,0.96);
 }
 
@@ -472,6 +472,17 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 }
 .trend-daymarks { display:flex; gap:4px; margin-top:4px; }
 .trend-daymarks .trend-tick { flex:1 1 0; text-align:center; font-size:9.5px; color:var(--text-dim); white-space:nowrap; }
+/* 90-day view: ~90 bars won't fit with the normal 4px gaps on a phone, so tighten everything up. */
+.trend-dense .trend-scroll-inner, .trend-dense .trend-daymarks { gap:1px; }
+.trend-dense .trend-day { border-radius:2px 2px 0 0; }
+.trend-dense .trend-day.pop { box-shadow:none; }
+.trend-range-toggle { margin-bottom:8px; }
+.trend-range-toggle .window-btn { padding:7px 4px; }
+.trend-period-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+.trend-period-label { font-size:12px; font-weight:700; color:var(--text); text-align:center; flex:1; }
+.trend-period-label small { display:block; font-size:10px; font-weight:600; color:var(--text-dim); margin-top:1px; }
+.trend-period-btn { width:34px; height:30px; border-radius:10px; border:1px solid var(--border); background:var(--surface-hover); color:var(--accent); font-size:16px; font-weight:700; cursor:pointer; line-height:1; }
+.trend-period-btn:disabled { color:var(--text-dim); opacity:0.35; cursor:default; }
 .insight-list { display:flex; flex-direction:column; gap:8px; }
 .insight-card {
   background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:13px 15px;
@@ -990,6 +1001,7 @@ function defaultEntry(ds) {
     skinRating: null,
     breakoutLocations: [],
     amCleanse: { type: null, products: [] },
+    amActive: { used: null, products: [] },
     amMoisturizer: { used: null, products: [] },
     amSunscreen: { used: null, products: [] },
     sleepHours: null,
@@ -1001,7 +1013,7 @@ function defaultEntry(ds) {
     alcoholIntake: null,
     fastFoodIntensity: null,
     stressSources: [],
-    pmWash: { used: null, products: [] },
+    pmWash: { type: null, products: [] },
     pmActive: { used: null, products: [] },
     pmMoisturizer: { used: null, products: [] },
     vaseline: null,
@@ -1042,6 +1054,17 @@ function migrateLegacyProductFields(merged) {
     v.products = (typeof v.product === 'string' && v.product) ? [v.product] : [];
   }));
 }
+// PM Wash used to be a Yes/No usedProduct field ({ used, products }); it's now a None/Rinse/Wash
+// cleanse3way field like AM Cleanse ({ type, products }). Map old values: Yes → wash (keeping
+// its products), No → none, unlogged → unlogged.
+function migrateLegacyPmWash(merged) {
+  const v = merged.pmWash;
+  if (!v || typeof v !== 'object' || v.type !== undefined) return;
+  merged.pmWash = {
+    type: v.used === true ? 'wash' : v.used === false ? 'none' : null,
+    products: v.used === true && Array.isArray(v.products) ? v.products : [],
+  };
+}
 function loadEntry(ds) {
   try {
     const raw = localStorage.getItem(entryKey(ds));
@@ -1061,6 +1084,7 @@ function loadEntry(ds) {
     });
     migrateLegacyVitamins(parsed, merged);
     migrateLegacyProductFields(merged);
+    migrateLegacyPmWash(merged);
     return merged;
   } catch { return null; }
 }
@@ -1071,6 +1095,7 @@ function hasAnyData(e) {
   if (e.skinRating !== null) return true;
   if (e.breakoutLocations && e.breakoutLocations.length) return true;
   if (e.amCleanse && e.amCleanse.type !== null) return true;
+  if (e.amActive && e.amActive.used !== null) return true;
   if (e.amMoisturizer && e.amMoisturizer.used !== null) return true;
   if (e.amSunscreen && e.amSunscreen.used !== null) return true;
   if (e.sleepHours !== null) return true;
@@ -1078,7 +1103,7 @@ function hasAnyData(e) {
   if (e.wakeEnergy !== null) return true;
   if ([e.fruitIntake, e.veggieIntake, e.dairyIntake, e.alcoholIntake, e.fastFoodIntensity].some(v => v !== null)) return true;
   if (e.stressSources && e.stressSources.length) return true;
-  if (e.pmWash && e.pmWash.used !== null) return true;
+  if (e.pmWash && e.pmWash.type !== null) return true;
   if (e.pmActive && e.pmActive.used !== null) return true;
   if (e.pmMoisturizer && e.pmMoisturizer.used !== null) return true;
   if (e.vaseline !== null) return true;
@@ -1147,6 +1172,7 @@ const SECTIONS = [
     { key:'skinRating', type:'slider', slider:SLIDERS.skinRating },
     { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true, outcomes:['skinRating'] },
     { key:'amCleanse', type:'cleanse3way', label:'Cleanse', insightLabel:'AM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'amActive', type:'usedProduct', label:'Active', insightLabel:'AM Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'AM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen, outcomes:['skinRating'] },
   ]},
@@ -1159,8 +1185,8 @@ const SECTIONS = [
   ]},
   { title: 'Lifestyle', fields: buildLifestyleFields() },
   { title: 'PM Skincare', fields: [
-    { key:'pmWash', type:'usedProduct', label:'Wash', insightLabel:'PM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
-    { key:'pmActive', type:'usedProduct', label:'Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
+    { key:'pmWash', type:'cleanse3way', label:'Cleanse', insightLabel:'PM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
+    { key:'pmActive', type:'usedProduct', label:'Active', insightLabel:'PM Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'pmMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'PM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'vaseline', type:'toggle', label:'Vaseline', outcomes:['skinRating'] },
   ]},
@@ -1716,6 +1742,9 @@ function switchTab(tab) {
   if (tab === 'today') { weekViewAnchor = getToday(); openDailyView('todayContent', getToday()); }
   else if (tab === 'insights') renderInsights();
   else if (tab === 'history') renderHistoryList();
+  // All screens share the window's scroll position, so without this the new tab would open
+  // at whatever depth the previous tab was scrolled to.
+  window.scrollTo(0, 0);
 }
 
 // ============ [SETTINGS] ============
@@ -2316,6 +2345,8 @@ const CSV_COLUMNS = [
   ['Breakout_Locations', e => e.breakoutLocations.join(';')],
   ['AM_Cleanse_Type', e => e.amCleanse.type],
   ['AM_Cleanse_Products', e => e.amCleanse.products.join(';')],
+  ['AM_Active_Used', e => e.amActive.used],
+  ['AM_Active_Products', e => e.amActive.products.join(';')],
   ['AM_Moisturizer_Used', e => e.amMoisturizer.used],
   ['AM_Moisturizer_Products', e => e.amMoisturizer.products.join(';')],
   ['AM_Sunscreen_Used', e => e.amSunscreen.used],
@@ -2329,8 +2360,8 @@ const CSV_COLUMNS = [
   ['Alcohol_Intake', e => e.alcoholIntake],
   ['Fast_Food_Intensity', e => e.fastFoodIntensity],
   ['Stress_Sources', e => e.stressSources.join(';')],
-  ['PM_Wash_Used', e => e.pmWash.used],
-  ['PM_Wash_Products', e => e.pmWash.products.join(';')],
+  ['PM_Cleanse_Type', e => e.pmWash.type],
+  ['PM_Cleanse_Products', e => e.pmWash.products.join(';')],
   ['PM_Active_Used', e => e.pmActive.used],
   ['PM_Active_Products', e => e.pmActive.products.join(';')],
   ['PM_Moisturizer_Used', e => e.pmMoisturizer.used],
@@ -2458,7 +2489,11 @@ function buildInsightsSummary(engine) {
 }
 
 // ============ [INSIGHTS: trend charts] ============
-let insightsRangeMode = '30'; // '30' | '7'
+// Trend chart range in days (one of TREND_RANGES, remembered between visits), plus how many
+// whole ranges back from today we're viewing (0 = the period ending today; not remembered).
+const TREND_RANGES = [7, 14, 30, 90];
+let insightsRangeDays = (() => { const v = parseInt(localStorage.getItem('insightsTrendRange'), 10); return TREND_RANGES.includes(v) ? v : 30; })();
+let insightsRangeOffset = 0;
 // Which trend panels are shown and in what order — editable via the "Edit" button on the
 // Trends section (see startEditTrends/renderTrendEditPanel below) and persisted so the
 // layout sticks. Defaults to the original fixed four in their original order.
@@ -2799,13 +2834,48 @@ function lastNDates(n) {
   for (let i = span - 1; i >= 0; i--) dates.push(addDays(today, -i));
   return dates;
 }
+// The insightsRangeDays-long window ending insightsRangeOffset ranges before today, clipped so
+// it never starts before tracking did (same rule as lastNDates). Returns [] if the whole window
+// predates tracking (the ‹ button is disabled before that can happen).
 function trendDatesForRange() {
-  return lastNDates(insightsRangeMode === '7' ? 7 : 30);
+  const logged = listLoggedDates();
+  const today = getToday();
+  const earliest = logged.length ? logged[0] : today;
+  const end = addDays(today, -insightsRangeOffset * insightsRangeDays);
+  let start = addDays(end, -(insightsRangeDays - 1));
+  if (start < earliest) start = earliest;
+  const dates = [];
+  for (let ds = start; ds <= end; ds = addDays(ds, 1)) dates.push(ds);
+  return dates;
+}
+function canStepTrendBack() {
+  const logged = listLoggedDates();
+  if (!logged.length) return false;
+  const end = addDays(getToday(), -insightsRangeOffset * insightsRangeDays);
+  return addDays(end, -insightsRangeDays) >= logged[0];
+}
+function stepTrendPeriod(dir) {
+  if (dir < 0 && !canStepTrendBack()) return;
+  insightsRangeOffset = Math.max(0, insightsRangeOffset - dir);
+  renderInsights();
+}
+function renderTrendPeriodNav() {
+  const dates = trendDatesForRange();
+  if (!dates.length) return '';
+  const fmt = ds => parseDate(ds).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const label = dates.length === 1 ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`;
+  const sub = insightsRangeOffset === 0 ? `Last ${insightsRangeDays} days` : `Ending ${insightsRangeOffset * insightsRangeDays} days ago`;
+  return `<div class="trend-period-nav">
+    <button type="button" class="trend-period-btn" onclick="stepTrendPeriod(-1)" aria-label="Previous period"${canStepTrendBack() ? '' : ' disabled'}>&lsaquo;</button>
+    <div class="trend-period-label">${label}<small>${sub}</small></div>
+    <button type="button" class="trend-period-btn" onclick="stepTrendPeriod(1)" aria-label="Next period"${insightsRangeOffset > 0 ? '' : ' disabled'}>&rsaquo;</button>
+  </div>`;
 }
 function shortDate(ds) { const [, m, d] = ds.split('-'); return `${parseInt(m, 10)}/${parseInt(d, 10)}`; }
 function isWeekStart(ds) { return new Date(ds + 'T00:00:00').getDay() === 0; }
 function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, opts) {
   const binary = !!(opts && opts.binary);
+  const dense = !!(opts && opts.dense);
   const raws = [];
   const fmt = n => unit ? `${n}${unit}` : `${n}`;
   const bars = dates.map(ds => {
@@ -2821,7 +2891,13 @@ function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, opts) {
   // Week-start dates always get a date label; in fit mode (few enough bars — the 7-day
   // view) every day gets one since there's room for it. All ranges stretch bars to fill
   // the panel width (see .trend-col/.trend-daymarks .trend-tick), so nothing scrolls.
-  const ticks = dates.map(ds => `<div class="trend-tick">${(fit || isWeekStart(ds)) ? shortDate(ds) : ''}</div>`).join('');
+  // Dense (90-day) mode: a label on every week-start would overlap, so label every other one.
+  let weekIdx = 0;
+  const ticks = dates.map(ds => {
+    let show = fit || isWeekStart(ds);
+    if (dense && isWeekStart(ds)) show = (weekIdx++ % 2 === 0);
+    return `<div class="trend-tick">${show ? shortDate(ds) : ''}</div>`;
+  }).join('');
   const axis = binary
     ? `<div class="trend-axis"><span>Yes</span><span></span><span>No</span></div>`
     : `<div class="trend-axis"><span>${fmt(maxVal)}</span><span>${fmt(Math.round(maxVal/2))}</span><span>0</span></div>`;
@@ -2835,18 +2911,19 @@ function renderTrendPanel(title, dates, getVal, maxVal, unit, fit, opts) {
       avgLabel = ` <span class="trend-panel-avg">(avg. ${fmt(Number.isInteger(avg) ? avg : avg.toFixed(1))})</span>`;
     }
   }
-  return `<div class="trend-panel"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner">${bars}</div><div class="trend-daymarks">${ticks}</div></div></div></div>`;
+  return `<div class="trend-panel${dense ? ' trend-dense' : ''}"><div class="trend-panel-title">${title}${avgLabel}</div><div class="trend-body">${axis}<div class="trend-scroll"><div class="trend-scroll-inner">${bars}</div><div class="trend-daymarks">${ticks}</div></div></div></div>`;
 }
 function renderAllTrendPanels() {
   if (insightsTrendEditMode) return renderTrendEditPanel();
   const dates = trendDatesForRange();
-  const fit = insightsRangeMode === '7'; // few enough bars to label every day instead of just week-starts
+  const fit = dates.length <= 7; // few enough bars to label every day instead of just week-starts
+  const dense = dates.length > 45; // 90-day view: tighter bars, fewer date labels
   const byId = new Map(allTrendDefs().map(d => [d.id, d]));
   let html = '';
   insightsTrendLayout.forEach(id => {
     const d = byId.get(id);
     if (!d) return; // stale id — habit/product it pointed to was deleted since the layout was saved
-    html += renderTrendPanel(d.label, dates, d.getVal, d.maxVal, d.unit, fit, { binary: d.binary });
+    html += renderTrendPanel(d.label, dates, d.getVal, d.maxVal, d.unit, fit, { binary: d.binary, dense });
   });
   if (!insightsTrendLayout.length) html += `<div class="no-data-msg">No graphs selected — tap Edit to add some.</div>`;
   return html;
@@ -2858,7 +2935,12 @@ let insightsOutcomeMode = 'skinRating'; // 'skinRating' | 'sleepHours'
 let insightsSectionOpen = false;
 let playbookSectionOpen = false;
 function setInsightsWindow(mode) { insightsWindowMode = mode; renderInsights(); }
-function setInsightsRange(mode) { insightsRangeMode = mode; renderInsights(); }
+function setInsightsRange(days) {
+  insightsRangeDays = days;
+  insightsRangeOffset = 0;
+  localStorage.setItem('insightsTrendRange', String(days));
+  renderInsights();
+}
 function setInsightsOutcome(mode) { insightsOutcomeMode = mode; renderInsights(); }
 
 function renderInsightDetail(r, outcomeInfo) {
@@ -2927,10 +3009,10 @@ function renderInsights() {
         <button type="button" class="trend-edit-btn trend-edit-btn-save" data-action="save-edit-trends">Save</button>
       </div>` : `<button type="button" class="trend-edit-btn" data-action="edit-trends">Edit</button>`}
     </div>
-    ${insightsTrendEditMode ? '' : `<div class="window-toggle">
-      <button class="window-btn${insightsRangeMode==='30'?' active':''}" onclick="setInsightsRange('30')">Last 30 Days</button>
-      <button class="window-btn${insightsRangeMode==='7'?' active':''}" onclick="setInsightsRange('7')">Last 7 Days</button>
-    </div>`}
+    ${insightsTrendEditMode ? '' : `<div class="window-toggle trend-range-toggle">
+      ${TREND_RANGES.map(n => `<button class="window-btn${insightsRangeDays===n?' active':''}" onclick="setInsightsRange(${n})">${n} Days</button>`).join('')}
+    </div>
+    ${renderTrendPeriodNav()}`}
     ${renderAllTrendPanels()}
 
     <details class="playbook-card dropdown-section"${insightsSectionOpen ? ' open' : ''} ontoggle="insightsSectionOpen = this.open">
