@@ -1002,11 +1002,35 @@ const DEFAULT_TRACKERS = [
     options:{ min:0, max:10, theme:'good', minLabel:'Exhausted', maxLabel:'Energized' } },
 ];
 const DEFAULT_TRACKER_IDS = new Set(DEFAULT_TRACKERS.map(t => t.id));
+// The fields that existed before the tracker config did — they've always been on the Log, so
+// they never get an addedOn date (see trackerCountsOn below).
+const ORIGINAL_TRACKER_IDS = new Set(['breakoutLocations', 'sleepHours', 'sleepInterrupted', 'wakeEnergy']);
 let TRACKERS = [];
 
 function trackerFieldKey(t) { return t.isDefault ? t.id : 'trk:' + t.id; }
 function trackerEmptyValue(t) { return t.type === 'multiselect' ? [] : null; }
 function trackerHasValue(v) { return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined; }
+// ---- Completion history ----
+// Completion % should only count a tracker on days it was actually on the Log. Two things
+// record that per tracker:
+//   addedOn:   'YYYY-MM-DD' it first appeared — earlier days don't count it.
+//   offRanges: [{ from, to }] stretches it was switched off (to: null while still off) — those
+//              days don't count it either, so turning a tracker back on doesn't punish them.
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function sanitizeCompletionHistory(t) {
+  const out = {};
+  if (DATE_RE.test(t.addedOn || '')) out.addedOn = t.addedOn;
+  if (Array.isArray(t.offRanges)) {
+    const ranges = t.offRanges.filter(r => r && DATE_RE.test(r.from || '') && (r.to === null || DATE_RE.test(r.to || '')))
+      .map(r => ({ from: r.from, to: r.to })).slice(-50);
+    if (ranges.length) out.offRanges = ranges;
+  }
+  return out;
+}
+function trackerCountsOn(t, ds) {
+  if (t.addedOn && ds < t.addedOn) return false;
+  return !(t.offRanges || []).some(r => ds >= r.from && (r.to === null || ds <= r.to));
+}
 function cleanStr(s, max) { return String(s === null || s === undefined ? '' : s).trim().slice(0, max); }
 function clampNum(v, lo, hi, fallback) {
   const n = (v === '' || v === null || v === undefined) ? NaN : Number(v);
@@ -1059,14 +1083,28 @@ function sanitizeCustomTracker(t) {
     isDefault: false,
     sortOrder: Number.isFinite(t.sortOrder) ? t.sortOrder : 0,
     options: sanitizeTrackerOptions(type, t.options),
+    ...sanitizeCompletionHistory(t),
     // Which suggested preset (if any) it was added from — lets later features find e.g. the
     // user's Bedtime tracker even if they renamed it.
     ...(t.presetId ? { presetId: cleanStr(t.presetId, 30) } : {}),
   };
 }
-function buildDefaultTracker(seed, enabled, sortOrder) {
+function buildDefaultTracker(seed, enabled, sortOrder, stored) {
   return { id: seed.id, section: seed.section, label: seed.label, type: seed.type, enabled, isDefault: true, sortOrder,
-    options: JSON.parse(JSON.stringify(seed.options || {})) };
+    options: JSON.parse(JSON.stringify(seed.options || {})), ...sanitizeCompletionHistory(stored || {}) };
+}
+// For a non-original tracker saved before addedOn existed: the first day it has a logged value
+// (it can't have been logged before it existed), or today if it has none yet. Reads raw stored
+// entries since loadEntry/defaultEntry depend on TRACKERS, which is still being built here.
+function inferTrackerAddedOn(t) {
+  const key = trackerFieldKey(t);
+  const dates = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('entry:') === 0) dates.push(k.slice(6)); }
+  dates.sort();
+  for (const ds of dates) {
+    try { if (trackerHasValue(JSON.parse(localStorage.getItem('entry:' + ds))[key])) return ds; } catch {}
+  }
+  return getToday();
 }
 function nextTrackerSortOrder(list, section) {
   return list.filter(t => t.section === section).reduce((m, t) => Math.max(m, t.sortOrder), -1) + 1;
@@ -1091,10 +1129,13 @@ function nextTrackerSortOrder(list, section) {
   DEFAULT_TRACKERS.forEach((seed, i) => {
     const stored = savedById.get(seed.id);
     if (!saved) list.push(buildDefaultTracker(seed, true, i));
-    else if (stored) list.push(buildDefaultTracker(seed, stored.enabled !== false, Number.isFinite(stored.sortOrder) ? stored.sortOrder : i));
+    else if (stored) list.push(buildDefaultTracker(seed, stored.enabled !== false, Number.isFinite(stored.sortOrder) ? stored.sortOrder : i, stored));
     else missing.push(seed);
   });
-  missing.forEach(seed => list.push(buildDefaultTracker(seed, true, nextTrackerSortOrder(list, seed.section))));
+  missing.forEach(seed => list.push(buildDefaultTracker(seed, true, nextTrackerSortOrder(list, seed.section), { addedOn: getToday() })));
+  // Back-fill addedOn once for anything added before it was recorded (e.g. Sleep Quality,
+  // custom trackers made earlier) — persisted by the save below, so this scan runs only once.
+  list.forEach(t => { if (!t.addedOn && !ORIGINAL_TRACKER_IDS.has(t.id)) t.addedOn = inferTrackerAddedOn(t); });
   TRACKERS = list;
   try {
     saveTrackerConfig();
@@ -1116,10 +1157,25 @@ function afterTrackerChange() {
   if (settings && settings.classList.contains('active')) renderSettings();
   syncAfterCatalogChange();
 }
+// Also records the off-stretch for completion %: off from today, and when switched back on the
+// stretch closes yesterday (today counts again). An on→off→on within the same day leaves nothing.
 function setTrackerEnabled(id, enabled) {
   const t = getTracker(id);
-  if (!t) return;
+  if (!t || t.enabled === !!enabled) return;
   t.enabled = !!enabled;
+  const today = getToday();
+  const ranges = t.offRanges || (t.offRanges = []);
+  if (!t.enabled) ranges.push({ from: today, to: null });
+  else {
+    const open = ranges.find(r => r.to === null);
+    if (open) {
+      const yesterday = addDays(today, -1);
+      if (yesterday < open.from) ranges.splice(ranges.indexOf(open), 1);
+      else open.to = yesterday;
+    }
+  }
+  if (!ranges.length) delete t.offRanges;
+  else if (ranges.length > 50) ranges.splice(0, ranges.length - 50);
   afterTrackerChange();
 }
 // Returns { tracker } on success or { error } with a user-facing reason.
@@ -1134,6 +1190,7 @@ function addTracker({ section, label, type, options, presetId }) {
   const tracker = sanitizeCustomTracker({
     id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     section, label: name, type, enabled: true, sortOrder: nextTrackerSortOrder(TRACKERS, section), options, presetId,
+    addedOn: getToday(),
   });
   if (type === 'multiselect' && !tracker.options.choices.length) return { error: 'Add at least one option.' };
   TRACKERS.push(tracker);
@@ -1249,7 +1306,7 @@ function setSleepAutoCalc(on) {
 
 function trackerToField(t) {
   const key = trackerFieldKey(t), o = t.options || {};
-  const base = { key, trackerId: t.id };
+  const base = { key, trackerId: t.id, countsOn: ds => trackerCountsOn(t, ds) };
   // Stays a 'slider' field (so the engine/trends treat it exactly as before) but renders read-only.
   if (t.id === 'sleepHours') {
     const pair = activeSleepAutoCalc();
@@ -1768,6 +1825,8 @@ function completionPct(e) {
     // A field added to the app after this day couldn't have been logged then, so it
     // shouldn't drag older days below 100%.
     if (field.addedOn && e.date && e.date < field.addedOn) return;
+    // Same idea for trackers: not before they were added, nor on days they were switched off.
+    if (field.countsOn && e.date && !field.countsOn(e.date)) return;
     applicable++;
     if (isFieldLogged(field, e)) logged++;
   }));
