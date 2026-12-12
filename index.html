@@ -56,6 +56,8 @@
   --chart-water: var(--water);
   --water: #22d3ee;
   --water-glow: rgba(34,211,238,0.16);
+  --caffeine: #e3b07a;
+  --caffeine-glow: rgba(227,176,122,0.16);
   --orange: #fb923c;
   --orange-glow: rgba(251,146,60,0.16);
   --red: #f87171;
@@ -101,6 +103,8 @@
   --chart-water: #0e93a8;
   --water: #20c4dd;
   --water-glow: rgba(34,211,238,0.16);
+  --caffeine: #f5d2a8;
+  --caffeine-glow: rgba(245,210,168,0.18);
   --orange: #ea580c;
   --orange-glow: rgba(234,88,12,0.12);
   --red: #dc2626;
@@ -257,6 +261,13 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .slider-track.unset .slider-fill { opacity:0.35; }
 .slider-track.unset .slider-thumb { opacity:0.55; background:transparent; border:2px dashed var(--dash); box-shadow:none; }
 .slider-value.suggested { opacity:0.65; font-style:italic; }
+.slider-value.neutral { background:var(--accent-glow); color:var(--accent); }
+.slider-theme-neutral .slider-fill { background:linear-gradient(90deg, rgba(76,140,245,0.12), rgba(76,140,245,0.45)); }
+/* Tap-to-increment tracker (reuses .water-btn) */
+.counter-row { display:grid; grid-template-columns:1fr 2fr; gap:6px; }
+.counter-row .water-btn { color:var(--accent); font-size:15px; }
+.counter-row .water-btn.undo { color:var(--text-dim); }
+.counter-row .water-btn:disabled { opacity:0.4; cursor:default; }
 
 /* ===== [STREAK / WEEK CARD] ================================== */
 .streak-badge { white-space:nowrap; }
@@ -427,6 +438,76 @@ button:focus-visible, .chip:focus-visible, .toggle-btn:focus-visible, input:focu
 .habit-product-subeditor-title { font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
 .habit-product-subeditor-remove { background:none; border:none; color:var(--text-dim); font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; }
 .habit-product-subeditor-remove:active { color:var(--red); }
+/* Tracker manager (Settings) */
+.tracker-manager-hint { margin:0 0 10px; }
+.tracker-list { display:flex; flex-direction:column; gap:6px; }
+.tracker-row { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-hover); }
+.tracker-row.off .tracker-row-main { opacity:0.45; }
+.tracker-row.drag-source { visibility:hidden; }
+.tracker-row .reorder-handle { margin:0 -4px 0 -6px; }
+.tracker-row.trend-edit-ghost { background:var(--bg-solid); }
+.tracker-row-main { flex:1; min-width:0; }
+.tracker-row-label { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--text); background:none; border:none; padding:0; text-align:left; font-family:inherit; }
+.tracker-row-edit { cursor:pointer; }
+.tracker-edit-hint { font-size:11px; font-weight:700; color:var(--accent); }
+.tracker-row-meta { font-size:11px; color:var(--text-dim); margin-top:2px; }
+.tracker-row-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.tracker-icon-btn { width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:none; color:var(--text-dim); font-size:13px; cursor:pointer; }
+.tracker-icon-btn:disabled { opacity:0.3; cursor:default; }
+.tracker-icon-btn:not(:disabled):active { transform:scale(0.92); }
+.tracker-locked { font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; }
+.tracker-switch { position:relative; width:42px; height:24px; margin-left:4px; border-radius:12px; border:1px solid var(--border); background:var(--surface); cursor:pointer; transition:background 0.2s var(--ease), border-color 0.2s; }
+.tracker-switch span { position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--text-dim); transition:transform 0.2s var(--ease), background 0.2s; }
+.tracker-switch.on { background:var(--accent-glow); border-color:var(--accent); }
+.tracker-switch.on span { transform:translateX(18px); background:var(--accent); }
+.tracker-preset { font-size:12px; }
+.tracker-add-btn { width:100%; margin-top:12px; }
+.tracker-form { display:flex; flex-direction:column; gap:10px; }
+.tracker-form .habit-type-label { margin:2px 0 0; }
+.tracker-form .chip:disabled { opacity:0.45; cursor:default; }
+.tracker-form .chip.selected:disabled { opacity:1; }
+.tracker-form-options { display:flex; flex-direction:column; gap:10px; }
+.tracker-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.tracker-form-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.tracker-form-field > span { font-size:11px; font-weight:600; color:var(--text-dim); }
+.tracker-form-field .product-add-input { width:100%; min-width:0; }
+.tracker-form-error { font-size:12px; font-weight:600; color:var(--red); }
+.tracker-form .trend-edit-actions { margin-top:4px; }
+.tracker-delete-btn { margin-top:0; }
+.field-readonly-hint { font-size:12px; color:var(--text-dim); font-weight:500; }
+/* Caffeine widget (Log) — the Water card's gauge/pips/buttons, re-tinted (.water-* + .caf-*) */
+.caf-visual { background:rgba(227,176,122,0.05); border-color:rgba(227,176,122,0.14); }
+.caf-fill { background:linear-gradient(180deg, rgba(227,176,122,0.32), rgba(146,84,32,0.55)); }
+.caf-fill::before { background:linear-gradient(90deg,transparent,rgba(227,176,122,0.55) 25%,rgba(227,176,122,0.3) 50%,rgba(227,176,122,0.55) 75%,transparent); }
+.caf-mg { color:var(--caffeine); }
+.caf-visual.over { border-color:rgba(251,146,60,0.35); }
+.caf-visual.over .caf-fill { background:linear-gradient(180deg, rgba(251,146,60,0.35), rgba(220,38,38,0.45)); }
+.caf-visual.over .caf-fill::before { background:linear-gradient(90deg,transparent,rgba(251,146,60,0.6) 25%,rgba(251,146,60,0.3) 50%,rgba(251,146,60,0.6) 75%,transparent); }
+.caf-visual.over .caf-mg { color:var(--orange); }
+.caf-pip { border-color:rgba(227,176,122,0.2); background:rgba(227,176,122,0.05); }
+.caf-pip.filled { background:rgba(227,176,122,0.22); border-color:var(--caffeine); color:var(--caffeine); }
+.caf-pip.partial { background:linear-gradient(to top, rgba(227,176,122,0.25) var(--p), rgba(227,176,122,0.05) var(--p)); border-color:rgba(227,176,122,0.4); color:var(--caffeine); }
+.caf-pip.over { background:var(--orange-glow); border-color:var(--orange); color:var(--orange); }
+.caf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.caf-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:8px 4px; color:var(--caffeine); min-width:0; }
+.caf-btn:active { background:var(--caffeine-glow); }
+.caf-btn.flash { animation:caf-btn-flash 0.45s ease-out; }
+@keyframes caf-btn-flash { 0%{background:var(--caffeine-glow);border-color:var(--caffeine);transform:scale(1.08);} 100%{background:var(--surface-hover);border-color:var(--border);transform:scale(1);} }
+.caf-btn-name { font-size:11px; font-weight:600; line-height:1.2; color:var(--text-dim); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.caf-btn-mg { font-size:13px; font-weight:700; }
+.caf-undo { display:flex; align-items:center; justify-content:center; }
+.caf-undo:disabled { opacity:0.4; cursor:default; }
+.caf-summary { margin-top:14px; }
+.caf-chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; }
+.caf-chip-x { font-size:14px; line-height:1; opacity:0.75; }
+.caf-total { margin-top:8px; font-size:13px; font-weight:600; color:var(--text-dim); }
+.caf-total.over { color:var(--orange); }
+.caf-warning { margin-top:4px; font-size:12px; font-weight:500; color:var(--orange); }
+.caf-badge.over { background:var(--orange-glow); color:var(--orange); }
+.caf-card .chip-none { margin-top:12px; }
+.caf-time { margin-top:16px; }
+.caf-time .field-group { margin-bottom:6px; }
+.caf-link { background:none; border:none; padding:0; font:inherit; font-weight:700; color:var(--accent); cursor:pointer; }
 
 /* ===== [INSIGHTS] ============================================ */
 .gate-card {
@@ -884,6 +965,458 @@ function sanitizeCustomHabit(h) {
 })();
 function saveCustomHabits() { localStorage.setItem('customHabits', JSON.stringify(CUSTOM_HABITS)); }
 
+// ============ [TRACKERS] ============
+// Data-driven tracker config: every simple-value field the user can switch on/off (and, for
+// custom ones, add/edit/reorder/delete) is defined here instead of being hard-coded in SECTIONS.
+//   { id, section, label, type, enabled, isDefault, sortOrder, options }
+//   section: 'skincare' | 'sleep' | 'caffeine' | 'other' — which Log card it renders in
+//   type:    'scale' | 'boolean' | 'number' | 'multiselect' | 'counter' | 'time'
+// Values live on the daily entry under trackerFieldKey(t). Default trackers keep the exact flat
+// key they had back when they were hard-coded (sleepHours, breakoutLocations, ...), so every
+// existing entry already lines up with its tracker and no logged data has to be rewritten;
+// custom trackers use 'trk:<id>'. Turning a tracker off only drops it from SECTIONS (and so from
+// the Log, completion %, and the correlation engine, which all read SECTIONS) — entry values are
+// never touched, so turning it back on brings its whole history straight back.
+// Defaults can be toggled and reordered but not deleted or edited: their label/type/options
+// always come from DEFAULT_TRACKERS below (only enabled + sortOrder are read back from storage),
+// so a code change to a default reaches existing installs too.
+const TRACKER_SECTIONS = ['skincare', 'sleep', 'caffeine', 'other'];
+const TRACKER_TYPES = ['scale', 'boolean', 'number', 'multiselect', 'counter', 'time'];
+const MAX_TRACKERS_PER_SECTION = 12;
+const MAX_TRACKER_CHOICES = 12;
+const TRACKER_CONFIG_VERSION = 1;
+const DEFAULT_TRACKERS = [
+  { id:'breakoutLocations', section:'skincare', label:'Breakout Locations', type:'multiselect',
+    options:{ choices:['Cheeks','Forehead','Jaw/Chin','Nose','Other'],
+      // Only asked on a rough skin day, never counts against completion %, and only ever
+      // tested against skin rating (see the tautology guard in buildVariables).
+      showIf:{ key:'skinRating', lt:7 }, excludeFromCompletion:true, outcomes:['skinRating'] } },
+  { id:'sleepHours', section:'sleep', label:'Sleep Hours', type:'number',
+    options:{ min:1, max:9, step:0.5, unit:'h', theme:'good', minLabel:'1h', maxLabel:'9h' } },
+  { id:'sleepInterrupted', section:'sleep', label:'Interrupted?', type:'boolean', options:{ positive:false } },
+  // Added after the tracker config shipped — existing installs get it forward-filled (enabled)
+  // at the end of their Sleep list by loadTrackerConfig.
+  { id:'sleepQuality', section:'sleep', label:'Sleep Quality', type:'scale',
+    options:{ min:1, max:5, theme:'good', minLabel:'Poor', maxLabel:'Great' } },
+  { id:'wakeEnergy', section:'sleep', label:'Wake Energy', type:'scale',
+    options:{ min:0, max:10, theme:'good', minLabel:'Exhausted', maxLabel:'Energized' } },
+];
+const DEFAULT_TRACKER_IDS = new Set(DEFAULT_TRACKERS.map(t => t.id));
+let TRACKERS = [];
+
+function trackerFieldKey(t) { return t.isDefault ? t.id : 'trk:' + t.id; }
+function trackerEmptyValue(t) { return t.type === 'multiselect' ? [] : null; }
+function trackerHasValue(v) { return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined; }
+function cleanStr(s, max) { return String(s === null || s === undefined ? '' : s).trim().slice(0, max); }
+function clampNum(v, lo, hi, fallback) {
+  const n = (v === '' || v === null || v === undefined) ? NaN : Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+}
+// Normalizes user-supplied type options (custom trackers only — defaults are trusted code).
+function sanitizeTrackerOptions(type, o) {
+  o = o || {};
+  const theme = o.theme === 'bad' ? 'bad' : 'good';
+  if (type === 'scale') {
+    const min = Math.round(clampNum(o.min, 0, 9, 1));
+    const max = Math.round(clampNum(o.max, min + 1, 10, Math.max(min + 1, 5)));
+    return { min, max, theme, minLabel: cleanStr(o.minLabel, 16), maxLabel: cleanStr(o.maxLabel, 16) };
+  }
+  if (type === 'number') {
+    const step = clampNum(o.step, 0.1, 1000, 1);
+    const min = clampNum(o.min, -10000, 100000, 0);
+    const max = clampNum(o.max, min + step, 100000, min + 10 * step);
+    return { min, max, step, unit: cleanStr(o.unit, 8), theme, minLabel: cleanStr(o.minLabel, 16), maxLabel: cleanStr(o.maxLabel, 16) };
+  }
+  if (type === 'boolean') return { positive: o.positive !== false };
+  if (type === 'multiselect') {
+    const seen = new Set();
+    const choices = (Array.isArray(o.choices) ? o.choices : []).map(c => cleanStr(c, 30)).filter(c => {
+      if (!c || seen.has(c.toLowerCase())) return false;
+      seen.add(c.toLowerCase());
+      return true;
+    }).slice(0, MAX_TRACKER_CHOICES);
+    return { choices };
+  }
+  if (type === 'counter') return { unit: cleanStr(o.unit, 12) };
+  if (type === 'time') {
+    // A slider window of `span` minutes starting at `from` (minutes after midnight), so a
+    // bedtime window like 6 PM → 8 AM crosses midnight without 1 AM sorting before 11 PM.
+    const step = [5, 10, 15, 30].includes(Number(o.step)) ? Number(o.step) : 15;
+    const from = (Math.round(clampNum(o.from, 0, 1439, 18 * 60) / step) * step) % 1440;
+    const span = Math.round(clampNum(o.span, 60, 1440, 14 * 60) / step) * step;
+    return { from, span, step };
+  }
+  return {};
+}
+function sanitizeCustomTracker(t) {
+  const type = TRACKER_TYPES.includes(t.type) ? t.type : 'boolean';
+  return {
+    id: String(t.id),
+    section: TRACKER_SECTIONS.includes(t.section) ? t.section : 'other',
+    label: cleanStr(t.label, 40) || 'Untitled',
+    type,
+    enabled: t.enabled !== false,
+    isDefault: false,
+    sortOrder: Number.isFinite(t.sortOrder) ? t.sortOrder : 0,
+    options: sanitizeTrackerOptions(type, t.options),
+    // Which suggested preset (if any) it was added from — lets later features find e.g. the
+    // user's Bedtime tracker even if they renamed it.
+    ...(t.presetId ? { presetId: cleanStr(t.presetId, 30) } : {}),
+  };
+}
+function buildDefaultTracker(seed, enabled, sortOrder) {
+  return { id: seed.id, section: seed.section, label: seed.label, type: seed.type, enabled, isDefault: true, sortOrder,
+    options: JSON.parse(JSON.stringify(seed.options || {})) };
+}
+function nextTrackerSortOrder(list, section) {
+  return list.filter(t => t.section === section).reduce((m, t) => Math.max(m, t.sortOrder), -1) + 1;
+}
+// Migration: installs from before the tracker config existed have no 'trackerConfig' key — the
+// previously hard-coded fields (Breakout Locations, Sleep Hours, Interrupted?, Wake Energy) are
+// seeded as enabled defaults, in their old on-screen order. Their entry keys are unchanged, so
+// all previously logged values show up under them immediately. On every load, any default
+// missing from storage (i.e. one added in a later app version) is forward-filled at the end of
+// its section — safe to do unconditionally since defaults can never be deleted by the user.
+(function loadTrackerConfig() {
+  let saved = null;
+  try {
+    const raw = localStorage.getItem('trackerConfig');
+    if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) saved = parsed; }
+  } catch {}
+  const savedById = new Map((saved || []).filter(t => t && t.id).map(t => [String(t.id), t]));
+  const list = (saved || [])
+    .filter(t => t && t.id && t.label && !DEFAULT_TRACKER_IDS.has(String(t.id)))
+    .map(sanitizeCustomTracker);
+  const missing = [];
+  DEFAULT_TRACKERS.forEach((seed, i) => {
+    const stored = savedById.get(seed.id);
+    if (!saved) list.push(buildDefaultTracker(seed, true, i));
+    else if (stored) list.push(buildDefaultTracker(seed, stored.enabled !== false, Number.isFinite(stored.sortOrder) ? stored.sortOrder : i));
+    else missing.push(seed);
+  });
+  missing.forEach(seed => list.push(buildDefaultTracker(seed, true, nextTrackerSortOrder(list, seed.section))));
+  TRACKERS = list;
+  try {
+    saveTrackerConfig();
+    localStorage.setItem('trackerConfigVersion', String(TRACKER_CONFIG_VERSION));
+  } catch {}
+})();
+function saveTrackerConfig() { localStorage.setItem('trackerConfig', JSON.stringify(TRACKERS)); }
+
+function getTracker(id) { return TRACKERS.find(t => t.id === id) || null; }
+function trackersInSection(section, enabledOnly) {
+  return TRACKERS.filter(t => t.section === section && (!enabledOnly || t.enabled)).sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+// ---- Tracker config mutations (Settings UI calls these; also usable from the console) ----
+function afterTrackerChange() {
+  saveTrackerConfig();
+  rebuildTrackerFields();
+  const settings = document.getElementById('screen-settings');
+  if (settings && settings.classList.contains('active')) renderSettings();
+  syncAfterCatalogChange();
+}
+function setTrackerEnabled(id, enabled) {
+  const t = getTracker(id);
+  if (!t) return;
+  t.enabled = !!enabled;
+  afterTrackerChange();
+}
+// Returns { tracker } on success or { error } with a user-facing reason.
+function addTracker({ section, label, type, options, presetId }) {
+  if (!TRACKER_SECTIONS.includes(section)) return { error: 'Unknown section.' };
+  if (!TRACKER_TYPES.includes(type)) return { error: 'Pick a tracker type.' };
+  const name = cleanStr(label, 40);
+  if (!name) return { error: 'Give the tracker a name.' };
+  const inSection = trackersInSection(section, false);
+  if (inSection.length >= MAX_TRACKERS_PER_SECTION) return { error: `${MAX_TRACKERS_PER_SECTION} trackers max in this section — delete one to add another.` };
+  if (inSection.some(t => t.label.toLowerCase() === name.toLowerCase())) return { error: `"${name}" already exists here.` };
+  const tracker = sanitizeCustomTracker({
+    id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    section, label: name, type, enabled: true, sortOrder: nextTrackerSortOrder(TRACKERS, section), options, presetId,
+  });
+  if (type === 'multiselect' && !tracker.options.choices.length) return { error: 'Add at least one option.' };
+  TRACKERS.push(tracker);
+  afterTrackerChange();
+  return { tracker };
+}
+// Custom trackers only. The type is fixed at creation — switching e.g. a scale to a multiselect
+// would leave every previously logged value in a shape the new type can't read.
+function updateTracker(id, { label, options }) {
+  const t = getTracker(id);
+  if (!t || t.isDefault) return { error: 'Default trackers can only be turned on or off.' };
+  if (label !== undefined) {
+    const name = cleanStr(label, 40);
+    if (!name) return { error: 'Give the tracker a name.' };
+    if (trackersInSection(t.section, false).some(o => o.id !== t.id && o.label.toLowerCase() === name.toLowerCase())) return { error: `"${name}" already exists here.` };
+    t.label = name;
+  }
+  if (options !== undefined) {
+    const next = sanitizeTrackerOptions(t.type, options);
+    if (t.type === 'multiselect' && !next.choices.length) return { error: 'Keep at least one option.' };
+    t.options = next;
+  }
+  afterTrackerChange();
+  return { tracker: t };
+}
+// Applies a new order for one section's trackers (ids in the desired order — e.g. straight from
+// a Settings drag). Any tracker in the section missing from `ids` keeps its place at the end.
+function setTrackerOrder(section, ids) {
+  const list = trackersInSection(section, false);
+  const ordered = ids.map(id => list.find(t => t.id === id)).filter(Boolean);
+  list.forEach(t => { if (!ordered.includes(t)) ordered.push(t); });
+  if (ordered.every((t, i) => t === list[i])) return; // dropped where it started
+  ordered.forEach((t, i) => { t.sortOrder = i; });
+  afterTrackerChange();
+}
+// Custom trackers only. Removes the definition; values already logged under its 'trk:' key are
+// left in the stored entries (same as deleting a Lifestyle habit), they just stop rendering.
+function deleteTracker(id) {
+  const idx = TRACKERS.findIndex(t => t.id === id);
+  if (idx === -1 || TRACKERS[idx].isDefault) return;
+  TRACKERS.splice(idx, 1);
+  afterTrackerChange();
+}
+
+// ---- Tracker -> form field ----
+// Trackers become the same generic field shapes SECTIONS already renders (slider/toggle/chips),
+// plus 'counter'. Slider-backed types register their config into SLIDERS so the generic slider
+// renderer and drag handler (which look up SLIDERS[field.key]) work for them too.
+function formatClock(mins) {
+  const m = ((Math.round(mins) % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60), mm = m % 60;
+  return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function trackerSliderConfig(t) {
+  const o = t.options || {};
+  if (t.type === 'time') {
+    // Stored as minutes after midnight; the slider works in minutes after the window start.
+    const fromStored = m => Math.max(0, Math.min(o.span, (((m - o.from) % 1440) + 1440) % 1440));
+    const toStored = p => (o.from + p) % 1440;
+    return { min: 0, max: o.span, step: o.step, label: t.label, theme: 'neutral',
+      notches: [formatClock(o.from), '', formatClock(o.from + o.span)],
+      fromStored, toStored, format: p => formatClock(toStored(p)) };
+  }
+  const isNumber = t.type === 'number';
+  const unit = isNumber ? (o.unit || '') : '';
+  return { min: o.min, max: o.max, step: isNumber ? o.step : 1, label: t.label, theme: o.theme || 'good', unit,
+    notches: [o.minLabel || (o.min + unit), '', o.maxLabel || (o.max + unit)] };
+}
+// ---- Sleep Hours auto-calc (Bedtime → Wake Time) ----
+// When the user has both a Bedtime and a Wake Time tracker switched on (matched by preset, or by
+// name for hand-made ones), Settings offers to derive Sleep Hours from them. While active, the
+// Sleep Hours field on the Log turns read-only and its value is written onto the entry on every
+// save (see saveEntry), so the correlation engine, trends, CSV, and history keep reading plain
+// entry.sleepHours exactly as before. A day missing either time keeps whatever was entered by hand.
+function findSleepTimeTracker(presetId, nameRe) {
+  return trackersInSection('sleep', true).find(t => t.type === 'time' && (t.presetId === presetId || nameRe.test(t.label))) || null;
+}
+function sleepAutoCalcPair() {
+  const bed = findSleepTimeTracker('bedtime', /^bed\s*time$/i);
+  const wake = findSleepTimeTracker('wakeTime', /^wake(\s*up)?\s*time$/i);
+  const hours = getTracker('sleepHours');
+  return bed && wake && hours && hours.enabled ? { bed, wake } : null;
+}
+function isSleepAutoCalcOn() { return localStorage.getItem('sleepAutoCalc') === '1'; }
+function activeSleepAutoCalc() { return isSleepAutoCalcOn() ? sleepAutoCalcPair() : null; }
+// Hours between bedtime and wake (wrapping midnight), rounded to the nearest half hour to match
+// the Sleep Hours tracker's 0.5h steps. null if either time is missing.
+function computeSleepHours(e, pair) {
+  const b = e[trackerFieldKey(pair.bed)], w = e[trackerFieldKey(pair.wake)];
+  if (typeof b !== 'number' || typeof w !== 'number') return null;
+  const mins = (w - b + 1440) % 1440;
+  return mins ? Math.round(mins / 30) / 2 : null;
+}
+function applySleepAutoCalc(e) {
+  const pair = activeSleepAutoCalc();
+  if (!pair || !e) return;
+  const hrs = computeSleepHours(e, pair);
+  if (hrs !== null) e.sleepHours = hrs;
+}
+// Turning it on also back-fills every already-logged day that has both times, so the history
+// matches what the Log now shows.
+function setSleepAutoCalc(on) {
+  localStorage.setItem('sleepAutoCalc', on ? '1' : '0');
+  if (on) listLoggedDates().forEach(ds => {
+    const e = loadEntry(ds);
+    const pair = activeSleepAutoCalc();
+    const hrs = pair && e ? computeSleepHours(e, pair) : null;
+    if (hrs !== null && e.sleepHours !== hrs) { e.sleepHours = hrs; saveEntry(e); }
+  });
+  if (activeEntry) activeEntry = loadEntry(activeDate) || defaultEntry(activeDate);
+  afterTrackerChange();
+}
+
+function trackerToField(t) {
+  const key = trackerFieldKey(t), o = t.options || {};
+  const base = { key, trackerId: t.id };
+  // Stays a 'slider' field (so the engine/trends treat it exactly as before) but renders read-only.
+  if (t.id === 'sleepHours') {
+    const pair = activeSleepAutoCalc();
+    if (pair) { base.readOnly = true; base.readOnlyHint = `Calculated from ${pair.bed.label} → ${pair.wake.label}`; }
+  }
+  if (o.showIf) { const c = o.showIf; base.showIf = e => e[c.key] !== null && e[c.key] !== undefined && e[c.key] < c.lt; }
+  if (o.excludeFromCompletion) base.excludeFromCompletion = true;
+  if (o.outcomes) base.outcomes = o.outcomes;
+  if (t.type === 'scale' || t.type === 'number' || t.type === 'time') {
+    const cfg = trackerSliderConfig(t);
+    SLIDERS[key] = cfg;
+    return Object.assign(base, { type: 'slider', slider: cfg });
+  }
+  if (t.type === 'boolean') return Object.assign(base, { type: 'toggle', label: t.label, positive: o.positive !== false });
+  if (t.type === 'multiselect') return Object.assign(base, { type: 'chips', label: t.label, chipOptions: o.choices || [] });
+  if (t.type === 'counter') return Object.assign(base, { type: 'counter', label: t.label, unit: o.unit || '' });
+  return null;
+}
+function buildTrackerFields(section) { return trackersInSection(section, true).map(trackerToField).filter(Boolean); }
+
+// ============ [CAFFEINE] ============
+// A drink list the user manages in Settings ({ id, name, mg, note }, order = array order) plus a
+// whole-section on/off switch. On the Log, each drink is a tap-to-add button (like Water).
+// Every tap is stored on the day's entry as its own serving:
+//   entry.caffeine = { log: [{ drinkId, name, mg, ts }], none: bool }
+// name/mg are snapshotted at tap time, so later editing a drink's mg (or deleting the drink)
+// never rewrites past days. entry.caffeineLastTime is a manual "last caffeine" override in
+// minutes after midnight; while it's null the time is taken from the latest tap's timestamp
+// (see effectiveLastCaffeine). Switching the section off hides it everywhere but keeps all data.
+// Daily limit (Settings, like the water goal): drives the fill gauge, the pips, and the soft
+// over-limit warning. 400 mg is the commonly cited ceiling for healthy adults.
+const CAFFEINE_LIMIT_DEFAULT = 400;
+const CAFFEINE_PIP_MG = 100;
+function getCaffeineLimit() {
+  const v = parseInt(localStorage.getItem('caffeineLimit'), 10);
+  return Number.isFinite(v) && v > 0 ? v : CAFFEINE_LIMIT_DEFAULT;
+}
+function setCaffeineLimit(value) {
+  const v = parseInt(value, 10);
+  if (!Number.isFinite(v) || v <= 0 || v > 2000) return;
+  localStorage.setItem('caffeineLimit', String(v));
+  if (activeContainerId === 'todayContent' || activeContainerId === 'historyDetailContent') renderDailyView();
+}
+const MAX_CAFFEINE_DRINKS = 16;
+const DEFAULT_CAFFEINE_DRINKS = [
+  { id:'coffee', name:'Cup of Coffee', mg:95, note:'8 oz' },
+  { id:'espresso', name:'Espresso Shot', mg:64, note:'' },
+  { id:'redBull', name:'Red Bull', mg:80, note:'8.4 oz' },
+  { id:'monster', name:'Monster Energy', mg:160, note:'16 oz' },
+  { id:'blackTea', name:'Black Tea', mg:47, note:'8 oz' },
+  { id:'greenTea', name:'Green Tea', mg:28, note:'8 oz' },
+  { id:'soda', name:'Soda / Coke', mg:34, note:'12 oz' },
+  { id:'preWorkout', name:'Pre-workout', mg:200, note:'1 scoop' },
+];
+// Last-caffeine slider window: the whole calendar day, 12:00 AM → 11:59 PM. Moves in 15-minute
+// steps; the far-right end clamps to 11:59 PM (span 1439, so it never wraps back to 12:00 AM).
+const CAFFEINE_TIME_OPTIONS = { from: 0, span: 1439, step: 15 };
+let CAFFEINE_DRINKS = [];
+function sanitizeDrink(d) {
+  return { id: String(d.id), name: cleanStr(d.name, 30) || 'Drink', mg: Math.round(clampNum(d.mg, 0, 1000, 0)), note: cleanStr(d.note, 24) };
+}
+// First run seeds the default drinks (for new and existing installs alike); after that the list
+// is entirely the user's — a deleted default is never brought back.
+(function loadCaffeineDrinks() {
+  try {
+    const raw = localStorage.getItem('caffeineDrinks');
+    const saved = raw ? JSON.parse(raw) : null;
+    CAFFEINE_DRINKS = Array.isArray(saved)
+      ? saved.filter(d => d && d.id).slice(0, MAX_CAFFEINE_DRINKS).map(sanitizeDrink)
+      : DEFAULT_CAFFEINE_DRINKS.map(sanitizeDrink);
+    if (!Array.isArray(saved)) saveCaffeineDrinks();
+    if (localStorage.getItem('caffeineEnabled') === null) localStorage.setItem('caffeineEnabled', '1');
+  } catch {}
+})();
+function saveCaffeineDrinks() { localStorage.setItem('caffeineDrinks', JSON.stringify(CAFFEINE_DRINKS)); }
+function isCaffeineEnabled() { return localStorage.getItem('caffeineEnabled') !== '0'; }
+function getDrink(id) { return CAFFEINE_DRINKS.find(d => d.id === id) || null; }
+
+function caffeineLog(e) { return (e && e.caffeine && Array.isArray(e.caffeine.log)) ? e.caffeine.log : []; }
+function caffeineTotalMg(e) { return caffeineLog(e).reduce((sum, s) => sum + (Number(s.mg) || 0), 0); }
+function minutesOfDay(ts) { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); }
+// Manual override if set, otherwise the time of the most recent tap; null if nothing logged.
+function effectiveLastCaffeine(e) {
+  if (e && typeof e.caffeineLastTime === 'number') return e.caffeineLastTime;
+  const log = caffeineLog(e);
+  if (!log.length) return null;
+  return minutesOfDay(Math.max(...log.map(s => s.ts)));
+}
+// Servings grouped by drink in first-tapped order: [{ drinkId, name, count, mg }].
+function caffeineGroups(e) {
+  const groups = new Map();
+  caffeineLog(e).forEach(s => {
+    const k = s.drinkId || ('name:' + s.name);
+    if (!groups.has(k)) {
+      const current = getDrink(s.drinkId);
+      groups.set(k, { drinkId: s.drinkId, name: current ? current.name : s.name, count: 0, mg: 0 });
+    }
+    const g = groups.get(k); g.count++; g.mg += Number(s.mg) || 0;
+  });
+  return [...groups.values()];
+}
+function caffeineSummaryText(e) {
+  const groups = caffeineGroups(e);
+  return groups.length ? groups.map(g => `${g.count}x ${g.name}`).join(', ') + ` = ${caffeineTotalMg(e)} mg` : '';
+}
+// Timestamp for a tap made while viewing `ds`: now for today; the same clock time on that date
+// when back-filling a past day from History.
+function caffeineTapTimestamp(ds) {
+  const now = new Date();
+  if (ds === getToday()) return now.getTime();
+  const d = parseDate(ds); d.setHours(now.getHours(), now.getMinutes(), 0, 0);
+  return d.getTime();
+}
+
+// ---- Drink list mutations (Settings) ----
+function afterDrinkChange() {
+  saveCaffeineDrinks();
+  renderSettings();
+  syncAfterCatalogChange();
+}
+function validateDrink({ name, mg }, exceptId) {
+  const n = cleanStr(name, 30);
+  if (!n) return 'Give the drink a name.';
+  const m = Number(mg);
+  if (mg === '' || mg === null || mg === undefined || !Number.isFinite(m) || m < 0 || m > 1000) return 'Enter the caffeine per serving (0–1000 mg).';
+  if (CAFFEINE_DRINKS.some(d => d.id !== exceptId && d.name.toLowerCase() === n.toLowerCase())) return `"${n}" already exists.`;
+  return null;
+}
+function addDrink({ name, mg, note }) {
+  if (CAFFEINE_DRINKS.length >= MAX_CAFFEINE_DRINKS) return { error: `${MAX_CAFFEINE_DRINKS} drinks max — delete one to add another.` };
+  const error = validateDrink({ name, mg });
+  if (error) return { error };
+  const drink = sanitizeDrink({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, mg, note });
+  CAFFEINE_DRINKS.push(drink);
+  afterDrinkChange();
+  return { drink };
+}
+// Only affects future taps — logged servings keep the mg they were logged with.
+function updateDrink(id, { name, mg, note }) {
+  const d = getDrink(id);
+  if (!d) return { error: 'Drink not found.' };
+  const error = validateDrink({ name, mg }, id);
+  if (error) return { error };
+  Object.assign(d, sanitizeDrink({ id, name, mg, note }));
+  afterDrinkChange();
+  return { drink: d };
+}
+// Same contract as setTrackerOrder, for the drink list (which is ordered by array position).
+function setDrinkOrder(ids) {
+  const ordered = ids.map(id => getDrink(id)).filter(Boolean);
+  CAFFEINE_DRINKS.forEach(d => { if (!ordered.includes(d)) ordered.push(d); });
+  if (ordered.every((d, i) => d === CAFFEINE_DRINKS[i])) return;
+  CAFFEINE_DRINKS.splice(0, CAFFEINE_DRINKS.length, ...ordered);
+  afterDrinkChange();
+}
+function deleteDrink(id) {
+  const idx = CAFFEINE_DRINKS.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  CAFFEINE_DRINKS.splice(idx, 1);
+  afterDrinkChange();
+}
+function setCaffeineEnabled(on) {
+  localStorage.setItem('caffeineEnabled', on ? '1' : '0');
+  renderSettings();
+  syncAfterCatalogChange();
+}
+
 function externalProductFieldKey(name) { return 'ext:' + name; }
 function buildBedtimeFields() {
   return [
@@ -915,13 +1448,12 @@ function buildCustomHabitFields() {
   });
 }
 
-const BREAKOUT_LOCATIONS = ["Cheeks","Forehead","Jaw/Chin","Nose","Other"];
 const STRESS_SOURCES = ["Work Shift","Bad Day at Work","Life Worries","Other"];
 
 const SLIDERS = {
   skinRating:  { min:0, max:10, step:1,   label:'Skin Rating',   theme:'good', notches:['Breakout','','Flawless'] },
-  sleepHours:  { min:1, max:9,  step:0.5, label:'Sleep Hours',   theme:'good', notches:['1h','','9h'], unit:'h' },
-  wakeEnergy:  { min:0, max:10, step:1,   label:'Wake Energy',   theme:'good', notches:['Exhausted','','Energized'] },
+  // Sleep Hours / Wake Energy (and every other tracker-backed slider) are registered in here at
+  // runtime from the tracker config — see trackerToField() in [TRACKERS].
   fruitIntake: { min:0, max:10, step:1,   label:'Fruit Intake',  theme:'good', notches:['None','','Plenty'] },
   veggieIntake:{ min:0, max:10, step:1,   label:'Veggie Intake', theme:'good', notches:['None','','Plenty'] },
   dairyIntake: { min:0, max:10, step:1,   label:'Dairy Intake',  theme:'bad',  notches:['None','','A Lot'] },
@@ -941,17 +1473,19 @@ const FLASK_OZ = 40;
 // taps, so completion%, hasAnyData, streaks, and the correlation engine never mistake an
 // untouched field for a real self-report (see suggestedSliderValue/renderSliderField).
 const GENERIC_SLIDER_DEFAULTS = {
-  skinRating: 5, sleepHours: 7, wakeEnergy: 5, fruitIntake: 5, veggieIntake: 5,
+  skinRating: 5, sleepHours: 7, sleepQuality: 3, wakeEnergy: 5, fruitIntake: 5, veggieIntake: 5,
   dairyIntake: 2, alcoholIntake: 0, fastFoodIntensity: 2, moodRating: 5,
 };
-function rollingAverage(key, days = 14, minSamples = 3) {
+// `map` converts a stored value into slider space first (time trackers store clock minutes,
+// which can't be averaged directly across midnight).
+function rollingAverage(key, days = 14, minSamples = 3, map) {
   const dates = listLoggedDates().slice(-days);
-  const vals = dates.map(loadEntry).filter(Boolean).map(e => e[key]).filter(v => typeof v === 'number');
+  const vals = dates.map(loadEntry).filter(Boolean).map(e => e[key]).filter(v => typeof v === 'number').map(v => map ? map(v) : v);
   if (vals.length < minSamples) return null;
   return vals.reduce((a, b) => a + b, 0) / vals.length;
 }
 function suggestedSliderValue(field, cfg) {
-  const avg = rollingAverage(field.key);
+  const avg = rollingAverage(field.key, 14, 3, cfg.fromStored);
   const raw = avg !== null ? avg : (GENERIC_SLIDER_DEFAULTS[field.key] ?? (cfg.min + cfg.max) / 2);
   const stepped = Math.round(raw / cfg.step) * cfg.step;
   return Math.max(cfg.min, Math.min(cfg.max, stepped));
@@ -999,14 +1533,14 @@ function defaultEntry(ds) {
     date: ds,
     water: { total: 0, history: [] },
     skinRating: null,
-    breakoutLocations: [],
     amCleanse: { type: null, products: [] },
     amActive: { used: null, products: [] },
     amMoisturizer: { used: null, products: [] },
     amSunscreen: { used: null, products: [] },
-    sleepHours: null,
-    sleepInterrupted: null,
-    wakeEnergy: null,
+    caffeine: { log: [], none: false },
+    caffeineLastTime: null,
+    // Every configured tracker, enabled or not (breakoutLocations, sleepHours, ...).
+    ...Object.fromEntries(TRACKERS.map(t => [trackerFieldKey(t), trackerEmptyValue(t)])),
     fruitIntake: null,
     veggieIntake: null,
     dairyIntake: null,
@@ -1092,15 +1626,18 @@ function loadEntry(ds) {
 function hasAnyData(e) {
   if (!e) return false;
   if (e.water && e.water.total > 0) return true;
+  // Kept regardless of whether the Caffeine section is currently switched on.
+  if (caffeineLog(e).length || (e.caffeine && e.caffeine.none === true) || typeof e.caffeineLastTime === 'number') return true;
   if (e.skinRating !== null) return true;
-  if (e.breakoutLocations && e.breakoutLocations.length) return true;
   if (e.amCleanse && e.amCleanse.type !== null) return true;
   if (e.amActive && e.amActive.used !== null) return true;
   if (e.amMoisturizer && e.amMoisturizer.used !== null) return true;
   if (e.amSunscreen && e.amSunscreen.used !== null) return true;
-  if (e.sleepHours !== null) return true;
-  if (e.sleepInterrupted !== null) return true;
-  if (e.wakeEnergy !== null) return true;
+  // Disabled trackers still count — hiding a tracker must never make saveEntry() discard a day
+  // whose only data is that tracker's. Orphaned 'trk:' values from a since-deleted custom
+  // tracker count too, mirroring how orphaned habit: values are treated below.
+  if (TRACKERS.some(t => trackerHasValue(e[trackerFieldKey(t)]))) return true;
+  if (Object.keys(e).some(k => k.indexOf('trk:') === 0 && trackerHasValue(e[k]))) return true;
   if ([e.fruitIntake, e.veggieIntake, e.dairyIntake, e.alcoholIntake, e.fastFoodIntensity].some(v => v !== null)) return true;
   if (e.stressSources && e.stressSources.length) return true;
   if (e.pmWash && e.pmWash.type !== null) return true;
@@ -1120,6 +1657,7 @@ function hasAnyData(e) {
 }
 
 function saveEntry(e) {
+  applySleepAutoCalc(e);
   if (hasAnyData(e)) localStorage.setItem(entryKey(e.date), JSON.stringify(e));
   else localStorage.removeItem(entryKey(e.date));
 }
@@ -1162,20 +1700,31 @@ function buildLifestyleFields() {
 function rebuildLifestyleFields() {
   SECTIONS.find(s => s.title === 'Lifestyle').fields = buildLifestyleFields();
 }
-const SECTIONS = [
-  { title: 'Sleep', fields: [
-    { key:'sleepHours', type:'slider', slider:SLIDERS.sleepHours },
-    { key:'sleepInterrupted', type:'toggle', label:'Interrupted?', positive:false },
-    { key:'wakeEnergy', type:'slider', slider:SLIDERS.wakeEnergy },
-  ]},
-  { title: 'AM Skincare', fields: [
+// AM Skincare = the fixed Skin Rating (the app's primary outcome, so not toggleable), then the
+// enabled skincare trackers (Breakout Locations + any custom ones), then the product fields.
+function buildAmSkincareFields() {
+  return [
     { key:'skinRating', type:'slider', slider:SLIDERS.skinRating },
-    { key:'breakoutLocations', type:'chips', label:'Breakout Locations', chipOptions:BREAKOUT_LOCATIONS, showIf:e=>e.skinRating!==null && e.skinRating<7, excludeFromCompletion:true, outcomes:['skinRating'] },
+    ...buildTrackerFields('skincare'),
+    ...AM_SKINCARE_PRODUCT_FIELDS,
+  ];
+}
+// Re-derives every tracker-backed section after the tracker config changes.
+// SECTIONS.find by title — matched against the section title strings below.
+function rebuildTrackerFields() {
+  SECTIONS.find(s => s.title === 'Sleep').fields = buildTrackerFields('sleep');
+  SECTIONS.find(s => s.title === 'AM Skincare').fields = buildAmSkincareFields();
+  SECTIONS.find(s => s.title === 'Other').fields = buildTrackerFields('other');
+}
+const AM_SKINCARE_PRODUCT_FIELDS = [
     { key:'amCleanse', type:'cleanse3way', label:'Cleanse', insightLabel:'AM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
     { key:'amActive', type:'usedProduct', label:'Active', insightLabel:'AM Active', addedOn:'2026-11-28', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
     { key:'amMoisturizer', type:'usedProduct', label:'Moisturizer', insightLabel:'AM Moisturizer', productOptions:PRODUCTS.amMoisturizer, outcomes:['skinRating'] },
     { key:'amSunscreen', type:'usedProduct', label:'Sunscreen', productOptions:PRODUCTS.sunscreen, outcomes:['skinRating'] },
-  ]},
+];
+const SECTIONS = [
+  { title: 'Sleep', fields: buildTrackerFields('sleep') },
+  { title: 'AM Skincare', fields: buildAmSkincareFields() },
   { title: 'Diet', fields: [
     { key:'fruitIntake', type:'slider', slider:SLIDERS.fruitIntake },
     { key:'veggieIntake', type:'slider', slider:SLIDERS.veggieIntake },
@@ -1184,6 +1733,8 @@ const SECTIONS = [
     { key:'fastFoodIntensity', type:'slider', slider:SLIDERS.fastFoodIntensity },
   ]},
   { title: 'Lifestyle', fields: buildLifestyleFields() },
+  // Trackers in the 'other' section; the card is skipped on the Log while it's empty.
+  { title: 'Other', fields: buildTrackerFields('other') },
   { title: 'PM Skincare', fields: [
     { key:'pmWash', type:'cleanse3way', label:'Cleanse', insightLabel:'PM Cleanser', productOptions:PRODUCTS.wash, outcomes:['skinRating'] },
     { key:'pmActive', type:'usedProduct', label:'Active', insightLabel:'PM Active', productOptions:PRODUCTS.pmActive, outcomes:['skinRating'] },
@@ -1205,6 +1756,7 @@ function isFieldLogged(field, e) {
     case 'chips': return Array.isArray(e[field.key]) && e[field.key].length > 0;
     case 'usedProduct': return e[field.key] && e[field.key].used !== null;
     case 'cleanse3way': return e[field.key] && e[field.key].type !== null;
+    case 'counter': return e[field.key] !== null && e[field.key] !== undefined;
     default: return false;
   }
 }
@@ -1223,19 +1775,38 @@ function completionPct(e) {
 }
 
 // ============ [FIELD RENDER] ============
+// theme 'neutral' (time-of-day sliders) has no better/worse end, so it's never colored good/bad.
 function sliderColorClass(cfg, value) {
+  if (cfg.theme === 'neutral') return 'neutral';
   const frac = (value - cfg.min) / (cfg.max - cfg.min);
   if (cfg.theme === 'good') return frac >= 0.7 ? 'good' : frac >= 0.4 ? 'mid' : 'bad';
   return frac >= 0.7 ? 'bad' : frac >= 0.4 ? 'mid' : 'good';
 }
 function sliderDisplayText(cfg, val) {
+  if (cfg.format) return cfg.format(val);
   if (cfg.labels) return cfg.labels[Math.round((val - cfg.min) / cfg.step)];
   return (cfg.step < 1 ? val.toFixed(1) : val) + (cfg.unit || '') + ' / ' + cfg.max;
 }
+// cfg.fromStored/toStored (time trackers) convert between the value kept on the entry and the
+// slider's own position; plain sliders store their position directly.
 function renderSliderField(field, e) {
   const cfg = field.slider;
-  const val = e[field.key];
-  const isSet = val !== null;
+  const raw = e[field.key];
+  const isSet = raw !== null && raw !== undefined;
+  const val = isSet && cfg.fromStored ? cfg.fromStored(raw) : raw;
+  // Derived value (e.g. auto-calculated Sleep Hours): no draggable track, so no data-field
+  // element for initSliderDrag to latch onto.
+  if (field.readOnly) {
+    const shown = isSet ? (Number.isInteger(val) ? val : val.toFixed(1)) + (cfg.unit || '') : '—';
+    return `
+    <div class="field-group">
+      <div class="field-label-row">
+        <span class="field-label">${escapeHtml(cfg.label)}</span>
+        <span class="slider-value${isSet ? ' ' + sliderColorClass(cfg, Math.min(cfg.max, val)) : ''}">${shown}</span>
+      </div>
+      <div class="field-readonly-hint">${escapeHtml(field.readOnlyHint || '')}${isSet ? '' : ' — log both to fill this in'}</div>
+    </div>`;
+  }
   const shownVal = isSet ? val : suggestedSliderValue(field, cfg);
   const pct = ((shownVal - cfg.min) / (cfg.max - cfg.min)) * 100;
   const valClass = isSet ? sliderColorClass(cfg, val) : '';
@@ -1289,9 +1860,27 @@ function renderChipsField(field, e) {
   }
   return `
     <div class="field-group">
-      <div class="field-label-row"><span class="field-label">${field.label}</span></div>
+      <div class="field-label-row"><span class="field-label">${escapeHtml(field.label)}</span></div>
       <div class="chip-row">
-        ${field.chipOptions.map(opt => `<button class="chip${selected.includes(opt)?' selected':''}" data-action="chip" data-field="${field.key}" data-value="${opt}">${opt}</button>`).join('')}
+        ${field.chipOptions.map(opt => `<button class="chip${selected.includes(opt)?' selected':''}" data-action="chip" data-field="${escapeAttr(field.key)}" data-value="${escapeAttr(opt)}">${escapeHtml(opt)}</button>`).join('')}
+      </div>
+    </div>`;
+}
+// Tap-to-increment counter (like Water, one step per tap). − steps back down to 0, and one more
+// − from 0 clears it back to unlogged, so a stray first tap can be fully undone.
+function renderCounterField(field, e) {
+  const v = e[field.key];
+  const isSet = v !== null && v !== undefined;
+  const shown = isSet ? v + (field.unit ? ' ' + escapeHtml(field.unit) : '') : '—';
+  return `
+    <div class="field-group">
+      <div class="field-label-row">
+        <span class="field-label">${escapeHtml(field.label)}</span>
+        <span class="slider-value${isSet ? ' neutral' : ''}">${shown}</span>
+      </div>
+      <div class="counter-row">
+        <button class="water-btn undo" data-action="counter-dec" data-field="${escapeAttr(field.key)}"${isSet ? '' : ' disabled'} aria-label="Decrease ${escapeAttr(field.label)}">&minus;</button>
+        <button class="water-btn counter-inc" data-action="counter-inc" data-field="${escapeAttr(field.key)}" aria-label="Increase ${escapeAttr(field.label)}">+1</button>
       </div>
     </div>`;
 }
@@ -1338,6 +1927,7 @@ function renderField(field, e) {
     case 'chips': return renderChipsField(field, e);
     case 'usedProduct': return renderUsedProductField(field, e);
     case 'cleanse3way': return renderCleanse3wayField(field, e);
+    case 'counter': return renderCounterField(field, e);
     default: return '';
   }
 }
@@ -1495,12 +2085,18 @@ function renderWaterWidget(e) {
 // To make the fill/number still animate from the pre-click values, we rewind
 // the new nodes to the old values, then advance them forward on the next frame.
 function animateWaterAdd(container, oldTotal, amountKey) {
-  const goal = getWaterGoal();
-  const newTotal = activeEntry.water.total;
-  const fill = container.querySelector('.water-fill');
-  const ozEl = container.querySelector('.water-oz');
-  const btn = container.querySelector(`.water-btn[data-action="water-add"][data-amount="${amountKey}"]`);
-
+  animateGaugeAdd({
+    fill: container.querySelector('.water-fill'),
+    numEl: container.querySelector('.water-oz'),
+    btn: container.querySelector(`.water-btn[data-action="water-add"][data-amount="${amountKey}"]`),
+    oldTotal, newTotal: activeEntry.water.total, goal: getWaterGoal(),
+  });
+}
+// Shared by the Water and Caffeine gauges: rewind fill + number to the pre-tap value, then
+// animate both forward (fill rises with the bouncy transition, number counts up), and flash the
+// tapped button. All three animation classes (flash/pulse/bump) are styled per widget in CSS.
+function animateGaugeAdd({ fill, numEl, btn, oldTotal, newTotal, goal }) {
+  const ozEl = numEl;
   if (btn) {
     btn.classList.add('flash');
     btn.addEventListener('animationend', () => btn.classList.remove('flash'), { once: true });
@@ -1533,8 +2129,89 @@ function animateWaterAdd(container, oldTotal, amountKey) {
   }
 }
 
+// ---- Caffeine widget (Log) ----
+// Pips mirror Water's flask pips: the daily limit split into 100 mg segments, filling left to
+// right (a partly-filled segment shows how many mg are in it). Past the limit every pip — and
+// the gauge — switches to the orange warning color.
+function renderCaffeinePips(total, limit) {
+  const n = Math.max(1, Math.min(10, Math.ceil(limit / CAFFEINE_PIP_MG)));
+  const seg = limit / n;
+  const over = total > limit;
+  let pips = '';
+  for (let i = 0; i < n; i++) {
+    const inSeg = Math.max(0, Math.min(seg, total - i * seg));
+    const label = Math.round(seg);
+    if (over) pips += `<div class="flask-pip caf-pip over">${label}</div>`;
+    else if (inSeg >= seg) pips += `<div class="flask-pip caf-pip filled">${label}</div>`;
+    else if (inSeg > 0) {
+      const p = (inSeg / seg) * 100;
+      pips += `<div class="flask-pip caf-pip partial" style="--p:${p}%">${Math.round(inSeg)}</div>`;
+    } else pips += `<div class="flask-pip caf-pip"></div>`;
+  }
+  return `<div class="flask-row"><span class="flask-label"></span><div class="flask-pips">${pips}</div></div>`;
+}
+function caffeineTimeField() {
+  const cfg = trackerSliderConfig({ type: 'time', label: 'Last Caffeine', options: CAFFEINE_TIME_OPTIONS });
+  SLIDERS.caffeineLastTime = cfg; // so initSliderDrag's SLIDERS lookup finds it
+  return { key: 'caffeineLastTime', type: 'slider', slider: cfg };
+}
+function renderCaffeineWidget(e) {
+  if (!isCaffeineEnabled()) return '';
+  const total = caffeineTotalMg(e);
+  const limit = getCaffeineLimit();
+  const over = total > limit;
+  const pct = Math.min((total / limit) * 100, 100);
+  const groups = caffeineGroups(e);
+  const none = !!(e.caffeine && e.caffeine.none);
+  // Same visual stack as the Water card: gauge → pips → button grid (Undo as the last cell).
+  const gauge = `
+    <div class="water-visual caf-visual${over ? ' over' : ''}">
+      <div class="water-fill caf-fill" style="height:${pct}%"></div>
+      <div class="water-label"><div class="water-oz caf-mg">${total}</div><div class="water-goal">of ${limit} mg limit</div></div>
+    </div>
+    ${renderCaffeinePips(total, limit)}`;
+  const buttons = CAFFEINE_DRINKS.length
+    ? `<div class="caf-grid">${CAFFEINE_DRINKS.map(d => `
+        <button class="water-btn caf-btn" data-action="caf-add" data-drink="${escapeAttr(d.id)}" title="${escapeAttr(d.name + (d.note ? ' (' + d.note + ')' : ''))}">
+          <span class="caf-btn-name">${escapeHtml(d.name)}</span>
+          <span class="caf-btn-mg">+${d.mg}</span>
+        </button>`).join('')}
+        <button class="water-btn undo caf-undo" data-action="caf-undo"${groups.length ? '' : ' disabled'}>&#8617; Undo</button>
+      </div>`
+    : `<div class="product-empty-hint">No drinks set up yet. <button type="button" class="caf-link" onclick="settingsCaffeineOpen = true; openSettings()">Add some in Settings</button></div>`;
+  // Each group chip removes ONE serving of that drink (its latest) — the fix for a mis-tap on
+  // something other than the very last button pressed; Undo handles the last tap.
+  const summary = groups.length
+    ? `<div class="caf-summary">
+        <div class="chip-row">${groups.map(g => `<button class="chip selected caf-chip" data-action="caf-remove" data-drink="${escapeAttr(g.drinkId || '')}" data-name="${escapeAttr(g.name)}" aria-label="Remove one ${escapeAttr(g.name)}">${g.count}x ${escapeHtml(g.name)} <span class="caf-chip-x">&minus;</span></button>`).join('')}</div>
+        <div class="caf-total${over ? ' over' : ''}">${escapeHtml(caffeineSummaryText(e))}</div>
+        ${over ? `<div class="caf-warning">That's over your ${limit} mg daily limit.</div>` : ''}
+      </div>`
+    : (CAFFEINE_DRINKS.length ? `<button class="chip chip-none${none ? ' selected' : ''}" data-action="caf-none">No caffeine today</button>` : '');
+  const lastTime = effectiveLastCaffeine(e);
+  let timeHtml = '';
+  if (lastTime !== null) {
+    const manual = typeof e.caffeineLastTime === 'number';
+    timeHtml = renderSliderField(caffeineTimeField(), { caffeineLastTime: lastTime }) +
+      `<div class="field-readonly-hint caf-time-hint">${manual
+        ? `Adjusted by you · <button type="button" class="caf-link" data-action="caf-time-reset">Use last tap time</button>`
+        : 'From your last tap. Drag to change it if you logged after the fact.'}</div>`;
+  }
+  return `
+    <div class="section caf-card">
+      <div class="section-header"><span class="section-title">Caffeine</span><span class="section-badge caf-badge${over ? ' over' : ''}">${total} / ${limit} mg</span></div>
+      <div class="section-body">
+        ${gauge}
+        ${buttons}
+        ${summary}
+        ${timeHtml ? `<div class="caf-time">${timeHtml}</div>` : ''}
+      </div>
+    </div>`;
+}
+
 function renderSectionsHtml(e) {
-  return SECTIONS.map(section => `
+  // A section whose trackers are all switched off (or the 'Other' card before any exist) is skipped.
+  return SECTIONS.filter(section => section.fields.length).map(section => `
     <div class="section">
       <div class="section-header"><span class="section-title">${section.title}</span></div>
       <div class="section-body">
@@ -1558,6 +2235,7 @@ function renderDailyView() {
     }
   }
   html += renderWaterWidget(e);
+  html += renderCaffeineWidget(e);
   html += renderSectionsHtml(e);
   if (activeContainerId === 'todayContent') {
     html += `<button class="settings-danger-btn reset-day-btn" onclick="resetDay()">Reset Day</button>`;
@@ -1630,6 +2308,57 @@ function setupDelegatedHandlers(containerId) {
         const idx = products.indexOf(t.dataset.value);
         if (idx >= 0) products.splice(idx, 1); else products.push(t.dataset.value);
       });
+    } else if (action === 'caf-add') {
+      const drink = getDrink(t.dataset.drink);
+      if (!drink) return;
+      const oldTotal = caffeineTotalMg(activeEntry);
+      mutateAndSave(e => {
+        if (!e.caffeine || !Array.isArray(e.caffeine.log)) e.caffeine = { log: [], none: false };
+        e.caffeine.log.push({ drinkId: drink.id, name: drink.name, mg: drink.mg, ts: caffeineTapTimestamp(e.date) });
+        e.caffeine.none = false;
+        e.caffeineLastTime = null; // a new tap is the new "last caffeine"
+      });
+      animateGaugeAdd({
+        fill: el.querySelector('.caf-fill'),
+        numEl: el.querySelector('.caf-mg'),
+        btn: el.querySelector(`.caf-btn[data-drink="${CSS.escape(drink.id)}"]`),
+        oldTotal, newTotal: caffeineTotalMg(activeEntry), goal: getCaffeineLimit(),
+      });
+    } else if (action === 'caf-undo') {
+      mutateAndSave(e => {
+        const log = caffeineLog(e);
+        if (!log.length) return;
+        // Undo the most recent *tap* (latest timestamp), not just the last array element.
+        let idx = 0; log.forEach((s, i) => { if (s.ts >= log[idx].ts) idx = i; });
+        log.splice(idx, 1);
+        if (!log.length) e.caffeineLastTime = null;
+      });
+    } else if (action === 'caf-remove') {
+      const id = t.dataset.drink, name = t.dataset.name;
+      mutateAndSave(e => {
+        const log = caffeineLog(e);
+        let idx = -1;
+        log.forEach((s, i) => {
+          const match = id ? s.drinkId === id : (!s.drinkId && s.name === name);
+          if (match && (idx === -1 || s.ts >= log[idx].ts)) idx = i;
+        });
+        if (idx >= 0) log.splice(idx, 1);
+        if (!log.length) e.caffeineLastTime = null;
+      });
+    } else if (action === 'caf-none') {
+      mutateAndSave(e => {
+        if (!e.caffeine) e.caffeine = { log: [], none: false };
+        e.caffeine.none = !e.caffeine.none;
+      });
+    } else if (action === 'caf-time-reset') {
+      mutateAndSave(e => { e.caffeineLastTime = null; });
+    } else if (action === 'counter-inc') {
+      mutateAndSave(e => { e[field] = (typeof e[field] === 'number' ? e[field] : 0) + 1; });
+    } else if (action === 'counter-dec') {
+      mutateAndSave(e => {
+        if (typeof e[field] !== 'number') return;
+        e[field] = e[field] > 0 ? e[field] - 1 : null;
+      });
     } else if (action === 'water-add') {
       const amt = parseInt(t.dataset.amount, 10);
       const amountKey = t.dataset.amount;
@@ -1688,7 +2417,7 @@ function initSliderDrag(containerId) {
       valueEl.textContent = sliderDisplayText(cfg, val);
       valueEl.className = 'slider-value ' + sliderColorClass(cfg, val);
     }
-    activeEntry[field] = val;
+    activeEntry[field] = cfg.toStored ? cfg.toStored(val) : val;
   }
 
   function commit() {
@@ -1758,6 +2487,8 @@ function openSettings() {
 }
 
 function closeSettings() {
+  trackerForm = null; // an unsaved Add/Edit tracker/drink form doesn't linger for next time
+  drinkForm = null;
   document.getElementById('screen-settings').classList.remove('active');
 }
 
@@ -1957,16 +2688,410 @@ function renderCustomHabitsEditor() {
   </div>`;
 }
 
+// ---- Tracker manager (Settings) ----
+// One reusable block per tracker section: on/off switch + reorder for every tracker, tap a
+// custom tracker's name to edit/delete it, one-tap suggested presets, and an "Add tracker" form.
+// Suggested presets are added as ordinary custom trackers (editable/deletable), tagged with a
+// presetId; a preset is hidden once the section already has it (by presetId or same name).
+const TRACKER_PRESETS = {
+  skincare: [
+    { presetId:'redness', label:'Redness', type:'scale', options:{ min:1, max:5, minLabel:'None', maxLabel:'Severe', theme:'bad' } },
+    { presetId:'oiliness', label:'Oiliness', type:'scale', options:{ min:1, max:5, minLabel:'None', maxLabel:'Very Oily', theme:'bad' } },
+    { presetId:'dryness', label:'Dryness/Flaking', type:'scale', options:{ min:1, max:5, minLabel:'None', maxLabel:'Severe', theme:'bad' } },
+    { presetId:'irritation', label:'Irritation', type:'scale', options:{ min:1, max:5, minLabel:'None', maxLabel:'Severe', theme:'bad' } },
+    { presetId:'breakoutCount', label:'Breakout Count', type:'number', options:{ min:0, max:20, step:1, theme:'bad', minLabel:'0', maxLabel:'20' } },
+  ],
+  sleep: [
+    { presetId:'bedtime', label:'Bedtime', type:'time', options:{ from:18 * 60, span:12 * 60, step:15 } },   // 6 PM → 6 AM
+    { presetId:'wakeTime', label:'Wake Time', type:'time', options:{ from:4 * 60, span:10 * 60, step:15 } },  // 4 AM → 2 PM
+    { presetId:'screenBeforeBed', label:'Screen Before Bed', type:'boolean', options:{ positive:false } },
+    { presetId:'naps', label:'Naps', type:'boolean', options:{} },
+  ],
+};
+// Settings block under the Sleep trackers: the auto-calc switch once Bedtime + Wake Time are both
+// on, otherwise a nudge explaining how to unlock it.
+function renderSleepAutoCalcRow() {
+  const hours = getTracker('sleepHours');
+  if (!hours || !hours.enabled) return '';
+  const pair = sleepAutoCalcPair();
+  if (!pair) return `<div class="settings-subsection"><div class="settings-row-hint">Tip: switch on Bedtime and Wake Time and Sleep Hours can be calculated for you.</div></div>`;
+  const on = isSleepAutoCalcOn();
+  return `<div class="settings-subsection">
+    <div class="settings-row">
+      <div>
+        <div class="settings-row-label">Auto-calculate Sleep Hours</div>
+        <div class="settings-row-hint">From ${escapeHtml(pair.bed.label)} → ${escapeHtml(pair.wake.label)}, instead of entering it by hand</div>
+      </div>
+      <button type="button" class="tracker-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Auto-calculate Sleep Hours" data-action="sleep-autocalc"><span></span></button>
+    </div>
+  </div>`;
+}
+const TRACKER_SECTION_NOUN = { skincare:'skincare', sleep:'sleep', caffeine:'caffeine', other:'' };
+const TRACKER_TYPE_NAMES = { scale:'Scale', boolean:'Yes/No', number:'Number', multiselect:'Multi-select', counter:'Counter', time:'Time' };
+function trackerTypeSummary(t) {
+  const o = t.options || {};
+  if (t.type === 'scale') return `Scale ${o.min}–${o.max}`;
+  if (t.type === 'number') return 'Number' + (o.unit ? ` (${o.unit})` : '');
+  if (t.type === 'multiselect') return `Multi-select · ${(o.choices || []).length} options`;
+  if (t.type === 'counter') return 'Counter' + (o.unit ? ` (${o.unit})` : '');
+  if (t.type === 'time') return `Time · ${formatClock(o.from)}–${formatClock(o.from + o.span)}`;
+  return TRACKER_TYPE_NAMES[t.type] || t.type;
+}
+function availablePresets(section) {
+  const existing = trackersInSection(section, false);
+  return (TRACKER_PRESETS[section] || []).filter(p => !existing.some(t => t.presetId === p.presetId || t.label.toLowerCase() === p.label.toLowerCase()));
+}
+function addTrackerPreset(section, presetId) {
+  const p = (TRACKER_PRESETS[section] || []).find(x => x.presetId === presetId);
+  if (!p) return;
+  const r = addTracker({ section, label: p.label, type: p.type, options: p.options, presetId: p.presetId });
+  if (r.error) alert(r.error);
+}
+
+// The open Add/Edit form, if any: { section, editId, v: {field: string value}, error }.
+// Kept outside the DOM so it survives renderSettings()'s innerHTML rebuild; typed values are
+// synced into .v on every input event (see setupSettingsDelegatedHandlers).
+let trackerForm = null;
+function hhmmToMin(s) { const m = /^(\d{1,2}):(\d{2})/.exec(String(s || '')); return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) % 1440 : null; }
+function minToHhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function trackerFormDefaults(type) {
+  if (type === 'scale') return { min:'1', max:'5', minLabel:'', maxLabel:'', theme:'good' };
+  if (type === 'number') return { min:'0', max:'10', step:'1', unit:'', theme:'good' };
+  if (type === 'boolean') return { positive:'true' };
+  if (type === 'multiselect') return { choices:'' };
+  if (type === 'counter') return { unit:'' };
+  if (type === 'time') return { from:'18:00', to:'08:00' };
+  return {};
+}
+function trackerToFormValues(t) {
+  const o = t.options || {};
+  const v = { label: t.label, type: t.type };
+  if (t.type === 'scale') Object.assign(v, { min:String(o.min), max:String(o.max), minLabel:o.minLabel || '', maxLabel:o.maxLabel || '', theme:o.theme || 'good' });
+  if (t.type === 'number') Object.assign(v, { min:String(o.min), max:String(o.max), step:String(o.step), unit:o.unit || '', theme:o.theme || 'good' });
+  if (t.type === 'boolean') v.positive = o.positive === false ? 'false' : 'true';
+  if (t.type === 'multiselect') v.choices = (o.choices || []).join(', ');
+  if (t.type === 'counter') v.unit = o.unit || '';
+  if (t.type === 'time') Object.assign(v, { from: minToHhmm(o.from), to: minToHhmm((o.from + o.span) % 1440) });
+  return v;
+}
+// Returns { options } or { error }.
+function trackerFormToOptions(type, v) {
+  if (type === 'scale' || type === 'number') {
+    const min = parseFloat(v.min), max = parseFloat(v.max);
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return { error: 'Enter a min and max.' };
+    if (max <= min) return { error: 'Max must be higher than min.' };
+    if (type === 'scale' && (min < 0 || max > 10)) return { error: 'Scales run from 0 up to 10.' };
+    if (type === 'scale') return { options: { min, max, minLabel: v.minLabel, maxLabel: v.maxLabel, theme: v.theme } };
+    const step = parseFloat(v.step);
+    if (!(step > 0)) return { error: 'Step must be more than 0.' };
+    return { options: { min, max, step, unit: v.unit, theme: v.theme } };
+  }
+  if (type === 'boolean') return { options: { positive: v.positive !== 'false' } };
+  if (type === 'multiselect') {
+    const choices = String(v.choices || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (!choices.length) return { error: 'Add at least one option (separate them with commas).' };
+    return { options: { choices } };
+  }
+  if (type === 'counter') return { options: { unit: v.unit } };
+  if (type === 'time') {
+    const from = hhmmToMin(v.from), to = hhmmToMin(v.to);
+    if (from === null || to === null) return { error: 'Pick an earliest and latest time.' };
+    return { options: { from, span: ((to - from + 1440) % 1440) || 1440, step: 15 } };
+  }
+  return { options: {} };
+}
+function openTrackerForm(section, editId) {
+  const t = editId ? getTracker(editId) : null;
+  trackerForm = t
+    ? { section: t.section, editId: t.id, v: trackerToFormValues(t), error: '' }
+    : { section, editId: null, v: Object.assign({ label: '', type: '' }), error: '' };
+  renderSettings();
+  const input = document.querySelector('#settingsContent [data-tf="label"]');
+  if (input && !t) input.focus();
+}
+function closeTrackerForm() { trackerForm = null; renderSettings(); }
+function setTrackerFormType(type) {
+  if (!trackerForm || trackerForm.editId || !TRACKER_TYPES.includes(type)) return;
+  trackerForm.v = Object.assign({ label: trackerForm.v.label, type }, trackerFormDefaults(type));
+  trackerForm.error = '';
+  renderSettings();
+}
+function saveTrackerForm() {
+  const f = trackerForm;
+  if (!f) return;
+  const type = f.editId ? getTracker(f.editId).type : f.v.type;
+  if (!type) { f.error = 'Pick how you want to track it.'; renderSettings(); return; }
+  const parsed = trackerFormToOptions(type, f.v);
+  if (parsed.error) { f.error = parsed.error; renderSettings(); return; }
+  const r = f.editId
+    ? updateTracker(f.editId, { label: f.v.label, options: parsed.options })
+    : addTracker({ section: f.section, label: f.v.label, type, options: parsed.options });
+  if (r.error) { f.error = r.error; renderSettings(); return; }
+  closeTrackerForm();
+}
+function deleteTrackerFromForm() {
+  const t = trackerForm && getTracker(trackerForm.editId);
+  if (!t) return;
+  if (!confirm(`Delete "${t.label}"? It disappears from the Log and Insights. Values you already logged stay in your saved data and backups.`)) return;
+  trackerForm = null;
+  deleteTracker(t.id);
+  renderSettings();
+}
+
+function renderTrackerFormOptions(type, v) {
+  const inp = (prop, label, attrs = '') => `<label class="tracker-form-field"><span>${label}</span><input class="product-add-input" data-tf="${prop}" value="${escapeAttr(v[prop] ?? '')}" ${attrs}></label>`;
+  const pick = (prop, label, choices) => `<div class="tracker-form-field"><span>${label}</span><div class="toggle-row">${choices.map(([val, text]) =>
+    `<button type="button" class="toggle-btn neutral${v[prop] === val ? ' on' : ''}" data-action="tracker-form-set" data-prop="${prop}" data-value="${val}">${text}</button>`).join('')}</div></div>`;
+  if (type === 'scale') return `
+    <div class="tracker-form-grid">${inp('min', 'Min', 'type="number" inputmode="numeric" min="0" max="9"')}${inp('max', 'Max', 'type="number" inputmode="numeric" min="1" max="10"')}
+    ${inp('minLabel', 'Low-end label', 'maxlength="16" placeholder="e.g. None"')}${inp('maxLabel', 'High-end label', 'maxlength="16" placeholder="e.g. Severe"')}</div>
+    ${pick('theme', 'A higher number is', [['good', 'Better'], ['bad', 'Worse']])}`;
+  if (type === 'number') return `
+    <div class="tracker-form-grid">${inp('min', 'Min', 'type="number" inputmode="decimal"')}${inp('max', 'Max', 'type="number" inputmode="decimal"')}
+    ${inp('step', 'Step', 'type="number" inputmode="decimal" min="0.1" step="any"')}${inp('unit', 'Unit', 'maxlength="8" placeholder="e.g. h"')}</div>
+    ${pick('theme', 'A higher number is', [['good', 'Better'], ['bad', 'Worse']])}`;
+  if (type === 'boolean') return pick('positive', '"Yes" is', [['true', 'Good'], ['false', 'Bad']]);
+  if (type === 'multiselect') return inp('choices', 'Options (comma-separated)', 'maxlength="400" placeholder="e.g. Forehead, Chin, Cheeks"');
+  if (type === 'counter') return inp('unit', 'Unit (optional)', 'maxlength="12" placeholder="e.g. times"');
+  if (type === 'time') return `<div class="tracker-form-grid">${inp('from', 'Earliest', 'type="time" step="900"')}${inp('to', 'Latest', 'type="time" step="900"')}</div>`;
+  return '';
+}
+function renderTrackerForm(section) {
+  const f = trackerForm;
+  const editing = f.editId ? getTracker(f.editId) : null;
+  const type = editing ? editing.type : f.v.type;
+  const noun = TRACKER_SECTION_NOUN[section];
+  const typeChips = TRACKER_TYPES.map(ty => `<button type="button" class="chip${type === ty ? ' selected' : ''}" data-action="tracker-form-type" data-type="${ty}"${editing ? ' disabled' : ''}>${TRACKER_TYPE_NAMES[ty]}</button>`).join('');
+  return `<div class="tracker-form">
+    <div class="habit-add-label">${editing ? 'Edit ' + escapeHtml(editing.label) : `New ${noun ? noun + ' ' : ''}tracker`}</div>
+    <input type="text" class="product-add-input tracker-form-name" data-tf="label" maxlength="40" placeholder="Name (e.g. Redness)" value="${escapeAttr(f.v.label || '')}">
+    <div class="habit-type-label">${editing ? 'Type (can’t be changed once created)' : 'How would you like to track this?'}</div>
+    <div class="chip-row">${typeChips}</div>
+    ${type ? `<div class="tracker-form-options">${renderTrackerFormOptions(type, f.v)}</div>` : ''}
+    ${f.error ? `<div class="tracker-form-error">${escapeHtml(f.error)}</div>` : ''}
+    <div class="trend-edit-actions">
+      <button type="button" class="trend-edit-cancel-btn" data-action="tracker-form-cancel">Cancel</button>
+      <button type="button" class="trend-edit-save-btn" data-action="tracker-form-save">${editing ? 'Save' : 'Add Tracker'}</button>
+    </div>
+    ${editing ? `<button type="button" class="settings-danger-btn tracker-delete-btn" data-action="tracker-form-delete">Delete Tracker</button>` : ''}
+  </div>`;
+}
+// Drag handle shared by every reorderable Settings row (trackers, caffeine drinks) — same look
+// and gesture as the Trends "Edit" list; see setupSettingsDragReorder().
+function reorderHandleHtml(label) {
+  return `<span class="trend-edit-handle reorder-handle" aria-label="Drag to reorder ${escapeAttr(label)}">&#8942;&#8942;</span>`;
+}
+function renderTrackerRow(t) {
+  const editable = !t.isDefault;
+  const name = editable
+    ? `<button type="button" class="tracker-row-label tracker-row-edit" data-action="tracker-edit" data-id="${escapeAttr(t.id)}">${escapeHtml(t.label)}<span class="tracker-edit-hint">Edit</span></button>`
+    : `<div class="tracker-row-label">${escapeHtml(t.label)}</div>`;
+  return `<div class="tracker-row${t.enabled ? '' : ' off'}" data-reorder-id="${escapeAttr(t.id)}">
+    ${reorderHandleHtml(t.label)}
+    <div class="tracker-row-main">${name}<div class="tracker-row-meta">${escapeHtml(trackerTypeSummary(t))}${t.isDefault ? ' · Default' : ''}${t.id === 'sleepHours' && activeSleepAutoCalc() ? ' · Auto-calculated' : ''}</div></div>
+    <div class="tracker-row-actions">
+      <button type="button" class="tracker-switch${t.enabled ? ' on' : ''}" role="switch" aria-checked="${t.enabled}" aria-label="${escapeAttr(t.label)}" data-action="tracker-toggle" data-id="${escapeAttr(t.id)}"><span></span></button>
+    </div>
+  </div>`;
+}
+// lockedRows: fixed fields shown for context but not part of the config (e.g. Skin Rating).
+function renderTrackerManager(section, { lockedRows = [] } = {}) {
+  const list = trackersInSection(section, false);
+  const customCount = list.filter(t => !t.isDefault).length;
+  const locked = lockedRows.map(r => `<div class="tracker-row"><div class="tracker-row-main"><div class="tracker-row-label">${escapeHtml(r.label)}</div><div class="tracker-row-meta">${escapeHtml(r.hint)}</div></div><span class="tracker-locked">Always on</span></div>`).join('');
+  const rows = list.map(renderTrackerRow).join('');
+  const presets = availablePresets(section);
+  const presetHtml = presets.length ? `<div class="habit-type-label">Suggested — tap to add</div>
+    <div class="chip-row">${presets.map(p => `<button type="button" class="chip tracker-preset" data-action="tracker-preset" data-section="${section}" data-preset="${escapeAttr(p.presetId)}">+ ${escapeHtml(p.label)}</button>`).join('')}</div>` : '';
+  const formOpen = trackerForm && trackerForm.section === section;
+  const atCap = list.length >= MAX_TRACKERS_PER_SECTION;
+  const addBlock = formOpen ? renderTrackerForm(section)
+    : atCap ? `<div class="product-cap-hint">${list.length}/${MAX_TRACKERS_PER_SECTION} trackers — delete one to add another</div>`
+    : `${presetHtml}<button type="button" class="product-add-btn tracker-add-btn" data-action="tracker-add-open" data-section="${section}">+ Add Tracker</button>`;
+  return `<div class="settings-subsection">
+    <div class="settings-subsection-title">Trackers</div>
+    <div class="settings-row-hint tracker-manager-hint">Drag &#8942;&#8942; to reorder. Switching a tracker off hides it from the Log and Insights. Everything you've already logged is kept and comes back when you switch it on.</div>
+    <div class="tracker-list" data-reorder-list="tracker:${section}">${locked}${rows}</div>
+    ${customCount ? '' : `<div class="product-empty-hint">No custom trackers yet — add your own or tap a suggestion.</div>`}
+    <div class="habit-add-block">${addBlock}</div>
+  </div>`;
+}
+
+// ---- Caffeine drinks (Settings) ----
+// Open Add/Edit drink form, if any: { editId, v: { name, mg, note }, error } — same survive-the-
+// re-render approach as trackerForm (values synced from [data-df] inputs on every keystroke).
+let drinkForm = null;
+function openDrinkForm(editId) {
+  const d = editId ? getDrink(editId) : null;
+  drinkForm = { editId: d ? d.id : null, v: d ? { name: d.name, mg: String(d.mg), note: d.note } : { name: '', mg: '', note: '' }, error: '' };
+  renderSettings();
+  const input = document.querySelector('#settingsContent [data-df="name"]');
+  if (input && !d) input.focus();
+}
+function closeDrinkForm() { drinkForm = null; renderSettings(); }
+function saveDrinkForm() {
+  if (!drinkForm) return;
+  const r = drinkForm.editId ? updateDrink(drinkForm.editId, drinkForm.v) : addDrink(drinkForm.v);
+  if (r.error) { drinkForm.error = r.error; renderSettings(); return; }
+  closeDrinkForm();
+}
+function deleteDrinkFromForm() {
+  const d = drinkForm && getDrink(drinkForm.editId);
+  if (!d) return;
+  if (!confirm(`Delete "${d.name}"? Days you already logged it on keep their caffeine totals.`)) return;
+  drinkForm = null;
+  deleteDrink(d.id);
+}
+function renderDrinkForm() {
+  const f = drinkForm, editing = f.editId ? getDrink(f.editId) : null;
+  const inp = (prop, label, attrs) => `<label class="tracker-form-field"><span>${label}</span><input class="product-add-input" data-df="${prop}" value="${escapeAttr(f.v[prop] ?? '')}" ${attrs}></label>`;
+  return `<div class="tracker-form">
+    <div class="habit-add-label">${editing ? 'Edit ' + escapeHtml(editing.name) : 'New Drink'}</div>
+    ${inp('name', 'Name', 'type="text" maxlength="30" placeholder="e.g. Energy Drink"')}
+    <div class="tracker-form-grid">
+      ${inp('mg', 'Caffeine per serving (mg)', 'type="number" inputmode="numeric" min="0" max="1000" placeholder="e.g. 200"')}
+      ${inp('note', 'Serving (optional)', 'type="text" maxlength="24" placeholder="e.g. 16 oz"')}
+    </div>
+    ${editing ? `<div class="settings-row-hint">Changing the mg only affects new taps. Days you already logged keep the amount they were logged with.</div>` : ''}
+    ${f.error ? `<div class="tracker-form-error">${escapeHtml(f.error)}</div>` : ''}
+    <div class="trend-edit-actions">
+      <button type="button" class="trend-edit-cancel-btn" data-action="drink-form-cancel">Cancel</button>
+      <button type="button" class="trend-edit-save-btn" data-action="drink-form-save">${editing ? 'Save' : 'Add Drink'}</button>
+    </div>
+    ${editing ? `<button type="button" class="settings-danger-btn tracker-delete-btn" data-action="drink-form-delete">Delete Drink</button>` : ''}
+  </div>`;
+}
+function renderCaffeineSettings() {
+  const on = isCaffeineEnabled();
+  const toggleRow = `<div class="settings-row">
+    <div>
+      <div class="settings-row-label">Track Caffeine</div>
+      <div class="settings-row-hint">${on ? 'Shows a Caffeine card on the Log' : 'Hidden from the Log and Insights. Anything you already logged is kept.'}</div>
+    </div>
+    <button type="button" class="tracker-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Track caffeine" data-action="caf-enabled"><span></span></button>
+  </div>`;
+  if (!on) return toggleRow;
+  const limitRow = `<div class="settings-row">
+    <div>
+      <div class="settings-row-label">Daily Caffeine Limit</div>
+      <div class="settings-row-hint">mg per day · the gauge turns orange past this</div>
+    </div>
+    <input class="settings-input" type="number" min="1" max="2000" value="${getCaffeineLimit()}" onchange="setCaffeineLimit(this.value)">
+  </div>`;
+  const n = CAFFEINE_DRINKS.length;
+  const rows = CAFFEINE_DRINKS.map(d => `<div class="tracker-row" data-reorder-id="${escapeAttr(d.id)}">
+    ${reorderHandleHtml(d.name)}
+    <div class="tracker-row-main">
+      <button type="button" class="tracker-row-label tracker-row-edit" data-action="drink-edit" data-id="${escapeAttr(d.id)}">${escapeHtml(d.name)}<span class="tracker-edit-hint">Edit</span></button>
+      <div class="tracker-row-meta">${d.mg} mg${d.note ? ' · ' + escapeHtml(d.note) : ''}</div>
+    </div>
+  </div>`).join('');
+  const addBlock = drinkForm ? renderDrinkForm()
+    : n >= MAX_CAFFEINE_DRINKS ? `<div class="product-cap-hint">${n}/${MAX_CAFFEINE_DRINKS} drinks. Delete one to add another.</div>`
+    : `<button type="button" class="product-add-btn tracker-add-btn" data-action="drink-add-open">+ Add Drink</button>`;
+  return `${toggleRow}${limitRow}
+    <div class="settings-subsection" style="margin-top:12px;">
+      <div class="settings-subsection-title">Drinks</div>
+      <div class="settings-row-hint tracker-manager-hint">Each one becomes a tap-to-add button on the Log. Tap a name to change its mg or delete it, or drag &#8942;&#8942; to reorder.</div>
+      ${n ? `<div class="tracker-list" data-reorder-list="drinks">${rows}</div>` : `<div class="product-empty-hint">No drinks yet. Add the ones you actually drink.</div>`}
+      <div class="habit-add-block">${addBlock}</div>
+    </div>`;
+}
+
+// Drag-to-reorder for Settings lists ([data-reorder-list] containing [data-reorder-id] rows,
+// grabbed by their .reorder-handle). Same pointer-based technique as the Trends edit list (see
+// setupInsightsDelegatedHandlers): a fixed-position ghost follows the finger, the real row is
+// hidden in place and moved among its siblings by comparing the pointer's Y to each sibling's
+// vertical center, and pointer capture keeps the gesture from being handed to the browser's
+// scroll mid-drag. Non-draggable rows in the same list (e.g. the locked Skin Rating row) have no
+// data-reorder-id, so dragged rows always stay below them. The new order is saved on release.
+function setupSettingsDragReorder(el) {
+  let drag = null; // { row, list, ghost, grabDx, grabDy, pointerId }
+  const siblings = () => [...drag.list.querySelectorAll(':scope > [data-reorder-id]')].filter(r => r !== drag.row);
+  function onMove(ev) {
+    if (!drag) return;
+    ev.preventDefault();
+    drag.ghost.style.left = (ev.clientX - drag.grabDx) + 'px';
+    drag.ghost.style.top = (ev.clientY - drag.grabDy) + 'px';
+    for (const sib of siblings()) {
+      const rect = sib.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (ev.clientY < mid && sib.compareDocumentPosition(drag.row) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        sib.parentNode.insertBefore(drag.row, sib);
+        break;
+      }
+      if (ev.clientY > mid && sib.compareDocumentPosition(drag.row) & Node.DOCUMENT_POSITION_PRECEDING) {
+        sib.parentNode.insertBefore(drag.row, sib.nextSibling);
+        break;
+      }
+    }
+  }
+  function onUp() {
+    if (!drag) return;
+    const { row, list, ghost, pointerId } = drag;
+    drag = null;
+    try { row.releasePointerCapture(pointerId); } catch {}
+    row.classList.remove('drag-source');
+    ghost.remove();
+    document.body.classList.remove('trend-dragging');
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    const ids = [...list.querySelectorAll(':scope > [data-reorder-id]')].map(r => r.dataset.reorderId);
+    const kind = list.dataset.reorderList;
+    if (kind === 'drinks') setDrinkOrder(ids);
+    else if (kind.indexOf('tracker:') === 0) setTrackerOrder(kind.slice(8), ids);
+  }
+  el.addEventListener('pointerdown', ev => {
+    const handle = ev.target.closest('.reorder-handle');
+    const row = handle && handle.closest('[data-reorder-id]');
+    const list = row && row.closest('[data-reorder-list]');
+    if (!list) return;
+    ev.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const ghost = row.cloneNode(true);
+    ghost.classList.add('trend-edit-ghost');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = rect.left + 'px';
+    ghost.style.top = rect.top + 'px';
+    document.body.appendChild(ghost);
+    drag = { row, list, ghost, grabDx: ev.clientX - rect.left, grabDy: ev.clientY - rect.top, pointerId: ev.pointerId };
+    try { row.setPointerCapture(ev.pointerId); } catch {}
+    row.classList.add('drag-source');
+    document.body.classList.add('trend-dragging');
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  });
+}
+
 let settingsDelegatedHandlersReady = false;
 function setupSettingsDelegatedHandlers() {
   if (settingsDelegatedHandlersReady) return;
   settingsDelegatedHandlersReady = true;
   const el = document.getElementById('settingsContent');
+  setupSettingsDragReorder(el);
   el.addEventListener('click', ev => {
     const t = ev.target.closest('[data-action]');
     if (!t) return;
     const action = t.dataset.action;
-    if (action === 'remove-product') removeProduct(t.dataset.category, t.dataset.name);
+    if (action === 'sleep-autocalc') setSleepAutoCalc(!isSleepAutoCalcOn());
+    else if (action === 'caf-enabled') setCaffeineEnabled(!isCaffeineEnabled());
+    else if (action === 'drink-add-open') openDrinkForm(null);
+    else if (action === 'drink-edit') openDrinkForm(t.dataset.id);
+    else if (action === 'drink-form-cancel') closeDrinkForm();
+    else if (action === 'drink-form-save') saveDrinkForm();
+    else if (action === 'drink-form-delete') deleteDrinkFromForm();
+    else if (action === 'tracker-toggle') { const tr = getTracker(t.dataset.id); if (tr) setTrackerEnabled(tr.id, !tr.enabled); }
+    else if (action === 'tracker-edit') openTrackerForm(null, t.dataset.id);
+    else if (action === 'tracker-add-open') openTrackerForm(t.dataset.section, null);
+    else if (action === 'tracker-preset') addTrackerPreset(t.dataset.section, t.dataset.preset);
+    else if (action === 'tracker-form-type') setTrackerFormType(t.dataset.type);
+    else if (action === 'tracker-form-set') { if (trackerForm) { trackerForm.v[t.dataset.prop] = t.dataset.value; renderSettings(); } }
+    else if (action === 'tracker-form-cancel') closeTrackerForm();
+    else if (action === 'tracker-form-save') saveTrackerForm();
+    else if (action === 'tracker-form-delete') deleteTrackerFromForm();
+    else if (action === 'remove-product') removeProduct(t.dataset.category, t.dataset.name);
     else if (action === 'remove-external-product') removeExternalProduct(t.dataset.name);
     else if (action === 'remove-custom-habit') removeCustomHabit(t.dataset.id);
     else if (action === 'remove-habit-product') removeHabitProduct(t.dataset.habitId, t.dataset.name);
@@ -1989,7 +3114,17 @@ function setupSettingsDelegatedHandlers() {
       addCustomHabit(input.value, typeBtn ? typeBtn.dataset.type : 'toggle');
     }
   });
+  // Keep the open tracker form's typed values in state, so any re-render (type switch, a
+  // Better/Worse pick, a validation error) doesn't wipe what the user already entered.
+  el.addEventListener('input', ev => {
+    const input = ev.target.closest('[data-tf]');
+    if (input && trackerForm) trackerForm.v[input.dataset.tf] = input.value;
+    const drinkInput = ev.target.closest('[data-df]');
+    if (drinkInput && drinkForm) drinkForm.v[drinkInput.dataset.df] = drinkInput.value;
+  });
   el.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && ev.target.closest('[data-tf]') && trackerForm) { ev.preventDefault(); saveTrackerForm(); return; }
+    if (ev.key === 'Enter' && ev.target.closest('[data-df]') && drinkForm) { ev.preventDefault(); saveDrinkForm(); return; }
     const productInput = ev.target.closest('[data-role="product-add-input"]');
     const habitInput = ev.target.closest('[data-role="habit-add-input"]');
     const habitProductInput = ev.target.closest('[data-role="habit-product-add-input"]');
@@ -2013,6 +3148,8 @@ function setupSettingsDelegatedHandlers() {
 let settingsAppearanceOpen = true;
 let settingsWaterOpen = false;
 let settingsSkincareOpen = false;
+let settingsSleepOpen = false;
+let settingsCaffeineOpen = false;
 let settingsLifestyleOpen = false;
 let settingsBedtimeOpen = false;
 let settingsDataOpen = false;
@@ -2057,12 +3194,26 @@ function renderSettings() {
       </div>
     </details>
     <details class="section dropdown-section"${settingsSkincareOpen ? ' open' : ''} ontoggle="settingsSkincareOpen = this.open">
-      <summary class="section-header"><span class="section-title">Skincare Products</span></summary>
+      <summary class="section-header"><span class="section-title">Skincare</span></summary>
       <div class="section-body">
+        ${renderTrackerManager('skincare', { lockedRows: [{ label: 'Skin Rating', hint: 'Scale 0–10 · Main outcome' }] })}
         ${renderProductEditor('wash', 'Cleansers')}
         ${renderProductEditor('amMoisturizer', 'Moisturizers')}
         ${renderProductEditor('sunscreen', 'Sunscreens')}
         ${renderProductEditor('pmActive', 'Toners & Active Ingredients')}
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsSleepOpen ? ' open' : ''} ontoggle="settingsSleepOpen = this.open">
+      <summary class="section-header"><span class="section-title">Sleep</span></summary>
+      <div class="section-body">
+        ${renderTrackerManager('sleep')}
+        ${renderSleepAutoCalcRow()}
+      </div>
+    </details>
+    <details class="section dropdown-section"${settingsCaffeineOpen ? ' open' : ''} ontoggle="settingsCaffeineOpen = this.open">
+      <summary class="section-header"><span class="section-title">Caffeine</span></summary>
+      <div class="section-body">
+        ${renderCaffeineSettings()}
       </div>
     </details>
     <details class="section dropdown-section"${settingsLifestyleOpen ? ' open' : ''} ontoggle="settingsLifestyleOpen = this.open">
@@ -2357,6 +3508,7 @@ const CSV_COLUMNS = [
   ['AM_Sunscreen_Products', e => e.amSunscreen.products.join(';')],
   ['Sleep_Hours', e => e.sleepHours],
   ['Sleep_Interrupted', e => e.sleepInterrupted],
+  ['Sleep_Quality', e => e.sleepQuality],
   ['Wake_Energy', e => e.wakeEnergy],
   ['Fruit_Intake', e => e.fruitIntake],
   ['Veggie_Intake', e => e.veggieIntake],
@@ -2396,11 +3548,34 @@ function customHabitCsvColumns(h) {
   }
   return [[header, e => e[customHabitFieldKey(h.id)]]];
 }
+// Default trackers already have fixed columns in CSV_COLUMNS (Sleep_Hours, Breakout_Locations,
+// ...); custom trackers get one generated column each — disabled ones included, since hiding a
+// tracker keeps its data.
+function trackerCsvValue(t, v) {
+  if (v === null || v === undefined) return null;
+  if (Array.isArray(v)) return v.join(';');
+  if (t.type === 'time') return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+  return v;
+}
+function customTrackerCsvColumns() {
+  return TRACKERS.filter(t => !t.isDefault).map(t => [
+    'Tracker_' + t.label.replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,''),
+    e => trackerCsvValue(t, e[trackerFieldKey(t)]),
+  ]);
+}
+// Always exported (even with the section switched off) — the data is kept either way.
+const CAFFEINE_CSV_COLUMNS = [
+  ['Caffeine_mg', e => caffeineLog(e).length ? caffeineTotalMg(e) : (e.caffeine && e.caffeine.none ? 0 : null)],
+  ['Caffeine_Servings', e => caffeineGroups(e).map(g => `${g.count}x ${g.name}`).join(';')],
+  ['Last_Caffeine', e => { const m = effectiveLastCaffeine(e); return m === null ? null : minToHhmm(m); }],
+];
 function buildCsv() {
   const entries = listAllEntries();
   const columns = CSV_COLUMNS
     .concat(EXTERNAL_PRODUCTS.map(name => [externalProductCsvHeader(name), e => e[externalProductFieldKey(name)]]))
-    .concat(CUSTOM_HABITS.flatMap(h => customHabitCsvColumns(h)));
+    .concat(CUSTOM_HABITS.flatMap(h => customHabitCsvColumns(h)))
+    .concat(customTrackerCsvColumns())
+    .concat(CAFFEINE_CSV_COLUMNS);
   const header = columns.map(c => c[0]).join(',');
   const rows = entries.map(e => columns.map(c => csvCell(c[1](e))).join(','));
   return [header, ...rows].join('\n');
@@ -2427,6 +3602,11 @@ function buildJsonExport() {
     productCatalog: Object.fromEntries(Object.keys(PRODUCTS).map(k => [k, PRODUCTS[k]])),
     externalProducts: EXTERNAL_PRODUCTS,
     customHabits: CUSTOM_HABITS,
+    trackerConfig: TRACKERS,
+    sleepAutoCalc: isSleepAutoCalcOn(),
+    caffeineEnabled: isCaffeineEnabled(),
+    caffeineDrinks: CAFFEINE_DRINKS,
+    caffeineLimit: getCaffeineLimit(),
     entries,
   };
 }
@@ -2470,6 +3650,13 @@ function importJsonFile(event) {
       if (data.productCatalog) localStorage.setItem('productCatalog', JSON.stringify(data.productCatalog));
       if (Array.isArray(data.externalProducts)) localStorage.setItem('externalProducts', JSON.stringify(data.externalProducts));
       if (Array.isArray(data.customHabits)) localStorage.setItem('customHabits', JSON.stringify(data.customHabits));
+      // Older backups have no trackerConfig — the existing config is kept and the defaults
+      // (whose keys the imported entries already use) pick the data up as-is.
+      if (Array.isArray(data.trackerConfig)) localStorage.setItem('trackerConfig', JSON.stringify(data.trackerConfig));
+      if (typeof data.sleepAutoCalc === 'boolean') localStorage.setItem('sleepAutoCalc', data.sleepAutoCalc ? '1' : '0');
+      if (typeof data.caffeineEnabled === 'boolean') localStorage.setItem('caffeineEnabled', data.caffeineEnabled ? '1' : '0');
+      if (Array.isArray(data.caffeineDrinks)) localStorage.setItem('caffeineDrinks', JSON.stringify(data.caffeineDrinks));
+      if (data.caffeineLimit) localStorage.setItem('caffeineLimit', String(data.caffeineLimit));
       alert(`Imported ${dates.length} day(s). Reloading...`);
       location.reload();
     } catch (err) {
